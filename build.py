@@ -354,7 +354,7 @@ def layout(site: dict, title: str, body: str, path: str, extra_head: str = "") -
   <header class="mast">
     <div class="wrap">
       <div class="in">
-        <a class="brand" href="/">Bryan Cheang</a>
+        <a class="brand" href="/" aria-label="Bryan Cheang, home">B.C.</a>
         <nav class="nav" aria-label="Primary">{''.join(nav)}</nav>
         <button class="burger" type="button" data-menu aria-expanded="false" aria-label="Menu"><i></i><i></i></button>
       </div>
