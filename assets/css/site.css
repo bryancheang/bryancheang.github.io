@@ -576,6 +576,15 @@ h1 {
   font-weight: var(--weight-body);
   color: var(--accent);
 }
+.talk-card h2 a {
+  color: var(--accent);
+  text-decoration: none;
+}
+.talk-card h2 a:hover {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  text-decoration-thickness: 1px;
+}
 .talk-card time,
 .talk-card p {
   display: block;

@@ -690,10 +690,12 @@ def build() -> None:
                 <span class="talk-play" aria-hidden="true"></span>
               </button>
             """
-            heading = f"<h2>{esc(item['title'])}</h2>"
         else:
             media = ""
-            heading = f'<h2><a href="{esc(item["href"])}">{esc(item["title"])}</a></h2>'
+        heading = (
+            f'<h2><a href="{esc(item["href"])}" target="_blank" rel="noopener">'
+            f'{esc(item["title"])}</a></h2>'
+        )
         return f"""
             <article class="talk-card{extra_class}">
               {media}
