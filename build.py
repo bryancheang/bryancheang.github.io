@@ -322,7 +322,7 @@ def pub_entry(entry: dict, show_year: bool = True, compact: bool = False, show_t
     """
 
 
-def layout(site: dict, title: str, body: str, path: str, extra_head: str = "") -> str:
+def layout(site: dict, title: str, body: str, path: str, extra_head: str = "", og_image: str = "") -> str:
     nav = []
     for item in site["nav"]:
         current = ' aria-current="page"' if path.rstrip("/") == item["href"].rstrip("/") or (path == "/" and item["href"] == "/") else ""
@@ -342,7 +342,7 @@ def layout(site: dict, title: str, body: str, path: str, extra_head: str = "") -
   <meta property="og:type" content="website">
   <meta property="og:url" content="{esc(canonical)}">
   <meta property="og:locale" content="en_GB">
-  <meta property="og:image" content="{esc(site['url'])}/assets/img/covers/debating-industrial-policy.jpg">
+  <meta property="og:image" content="{esc(site['url'])}{esc(og_image or '/assets/img/covers/debating-industrial-policy.jpg')}">
   <meta name="twitter:card" content="summary">
   <link rel="icon" href="/assets/img/favicon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="/assets/css/tokens.css">
@@ -455,7 +455,14 @@ def build() -> None:
         for item in news
     )
     selected_html = "".join(pub_entry(e, compact=True) for e in selected)
-    interest_items = "".join(f"<li>{esc(item)}</li>" for item in interests)
+    interest_items = " ".join(
+        (
+            f'<span class="interest">{esc(item)}</span>'
+            if index == len(interests) - 1
+            else f'<span class="interest">{esc(item)} <span class="interest-sep" aria-hidden="true">·</span></span>'
+        )
+        for index, item in enumerate(interests)
+    )
     slides = []
     dots = []
     for index, slide in enumerate(endorsements):
@@ -494,16 +501,20 @@ def build() -> None:
           <p class="pos">Academic political economist, London School of Economics</p>
           <div class="bio">
             <p>Bryan is the Director and Fellow of the LSE Hayek Programme at STICERD. He is also a Teaching Fellow at the School of Public Policy and the Department of Philosophy, Logic and Scientific Method. He received his PhD in Political Economy from King’s College London, where he is also Senior Fellow at the Centre for the Study of Governance and Society.</p>
-            <p>He is the editor of <em>Southeast Asia’s Development</em>.</p>
+            <p>He is currently also the Academic and Research Director at the Institute of Economic Affairs, one of the UK’s oldest think tanks.</p>
           </div>
         </div>
-        <aside class="interests">
-          <p class="ilabel">Research interests</p>
-          <ul>
-            {interest_items}
-          </ul>
+        <aside class="hero-side">
+          <picture class="portrait">
+            <source type="image/webp" srcset="/assets/img/bryan-cheang-334.webp 1x, /assets/img/bryan-cheang-668.webp 2x">
+            <img src="/assets/img/bryan-cheang-334.jpg" srcset="/assets/img/bryan-cheang-668.jpg 2x" width="334" height="418" alt="Bryan Cheang">
+          </picture>
         </aside>
       </section>
+      <p class="interests">
+        <span class="ilabel">Research interests</span>
+        <span class="interest-list">{interest_items}</span>
+      </p>
     </div>
 
     <section class="books-banner endorse" data-carousel aria-roledescription="carousel" aria-label="Book endorsements" tabindex="0">
@@ -539,7 +550,7 @@ def build() -> None:
       </section>
     </div>
     """
-    write(OUT / "index.html", layout(site, "Home", home, "/"))
+    write(OUT / "index.html", layout(site, "Home", home, "/", og_image="/assets/img/bryan-cheang-668.jpg"))
 
     # Publications
     sections = []
