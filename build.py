@@ -209,54 +209,86 @@ def bibtex_block(entry: dict) -> str:
     return "\n".join(lines)
 
 
-def links_for(entry: dict) -> str:
+def venue_html(entry: dict) -> str:
+    kind = entry["ENTRYTYPE"]
+    if kind == "article":
+        bits = [f"<i>{esc(entry.get('journal', ''))}</i>"]
+        if entry.get("volume"):
+            vol = esc(entry["volume"])
+            if entry.get("number"):
+                vol += f"({esc(entry['number'])})"
+            bits.append(vol)
+        if entry.get("pages"):
+            bits.append(esc(entry["pages"]))
+        return ", ".join(bits)
+    if kind == "incollection":
+        bits = [f"In <i>{esc(entry.get('booktitle', ''))}</i>"]
+        if entry.get("volume"):
+            bits.append(f"vol. {esc(entry['volume'])}")
+        if entry.get("publisher"):
+            bits.append(esc(entry["publisher"]))
+        if entry.get("pages"):
+            bits.append(f"pp. {esc(entry['pages'])}")
+        return ", ".join(bits)
+    if kind == "book":
+        label = esc(entry.get("publisher", ""))
+        if "forthcoming" in keywords(entry):
+            label += ", forthcoming"
+        return f"<i>{label}</i>"
+    return esc(entry.get("institution", ""))
+
+
+def links_for(entry: dict, compact: bool = False) -> str:
     items = []
     if entry.get("pdf"):
         items.append(f'<a href="{esc(entry["pdf"])}">PDF</a>')
     if entry.get("doi"):
         items.append(f'<a href="https://doi.org/{esc(entry["doi"])}">DOI</a>')
-    elif entry.get("url"):
+    elif entry.get("url") and not compact:
         items.append(f'<a href="{esc(entry["url"])}">Publisher</a>')
-    if entry.get("url") and entry.get("doi"):
+    elif entry.get("url") and compact and not entry.get("pdf"):
         items.append(f'<a href="{esc(entry["url"])}">Publisher</a>')
-    if "oa" in keywords(entry):
-        items.append('<span class="oa">Open access</span>')
-    if "forthcoming" in keywords(entry):
-        items.append('<span class="oa">Forthcoming</span>')
+    if not compact:
+        if entry.get("url") and entry.get("doi"):
+            items.append(f'<a href="{esc(entry["url"])}">Publisher</a>')
+        if "oa" in keywords(entry):
+            items.append('<span class="oa">Open access</span>')
+        if "forthcoming" in keywords(entry):
+            items.append('<span class="oa">Forthcoming</span>')
     items.append(f'<a href="/publications/{esc(entry["ID"])}/">Cite</a>')
-    return '<span class="pub-links">' + '<span class="dot">·</span>'.join(items) + "</span>"
+    return '<span class="pub-links">' + '<span class="sep">·</span>'.join(items) + "</span>"
 
 
-def pub_entry(entry: dict, show_year: bool = True) -> str:
+def pub_entry(entry: dict, show_year: bool = True, compact: bool = False) -> str:
     names = join_names(split_names(entry.get("author") or ""))
     if entry.get("editor") and not entry.get("author"):
         names = join_names(split_names(entry["editor"])) + " (ed.)"
-    year = f'<span class="pub-year">{esc(entry.get("year", ""))}</span>' if show_year else ""
-    pub_class = "pub" if show_year else "pub pub-flat"
+    year = f'<span class="yr">{esc(entry.get("year", ""))}</span>' if show_year else ""
+    item_class = "" if show_year else ' class="flat"'
     abstract = ""
-    if entry.get("abstract"):
+    if entry.get("abstract") and not compact:
         abstract = (
             '<details class="abstract"><summary>Abstract</summary>'
             f'<p>{esc(entry["abstract"])}</p></details>'
         )
     return f"""
-    <article class="{pub_class}">
+    <li{item_class}>
       {year}
-      <div class="pub-body">
-        <h3><a href="/publications/{esc(entry['ID'])}/">{esc(entry.get('title', ''))}</a></h3>
-        <p class="pub-meta">{esc(names)}</p>
-        <p class="pub-venue">{esc(venue_line(entry))}</p>
-        {links_for(entry)}
+      <div class="pt">
+        <a class="ttl" href="/publications/{esc(entry['ID'])}/">{esc(entry.get('title', ''))}</a>
+        <span class="authors">{esc(names)}</span>
+        <span class="meta">{venue_html(entry)}</span>
+        {links_for(entry, compact=compact)}
         {abstract}
       </div>
-    </article>
+    </li>
     """
 
 
 def layout(site: dict, title: str, body: str, path: str, extra_head: str = "") -> str:
     nav = []
     for item in site["nav"]:
-        current = ' aria-current="page"' if path.rstrip("/") == item["href"].rstrip("/") else ""
+        current = ' aria-current="page"' if path.rstrip("/") == item["href"].rstrip("/") or (path == "/" and item["href"] == "/") else ""
         nav.append(f'<a href="{item["href"]}"{current}>{esc(item["label"])}</a>')
     full_title = site["name"] if path == "/" else f"{title} · {site['name']}"
     canonical = site["url"].rstrip("/") + path
@@ -279,33 +311,27 @@ def layout(site: dict, title: str, body: str, path: str, extra_head: str = "") -
   <link rel="stylesheet" href="/assets/css/tokens.css">
   <link rel="stylesheet" href="/assets/css/site.css">
   {extra_head}
-  <script>
-    (function () {{
-      var saved = localStorage.getItem("theme");
-      if (saved) document.documentElement.setAttribute("data-theme", saved);
-    }})();
-  </script>
 </head>
 <body>
   <a class="skip" href="#content">Skip to content</a>
   <header class="mast">
-    <div class="mast-inner">
-      <a class="wordmark" href="/">Bryan Cheang</a>
-      <nav class="nav" aria-label="Primary">{''.join(nav)}</nav>
-      <button class="theme" type="button" data-theme-toggle aria-label="Switch colour theme">Theme</button>
+    <div class="wrap">
+      <div class="in">
+        <a class="brand" href="/">Bryan Cheang</a>
+        <nav class="nav" aria-label="Primary">{''.join(nav)}</nav>
+        <button class="burger" type="button" data-menu aria-expanded="false" aria-label="Menu"><i></i><i></i></button>
+      </div>
     </div>
   </header>
   <main id="content">
     {body}
   </main>
   <footer class="foot">
-    <div class="foot-inner">
-      <p>Bryan Cheang</p>
-      <p class="foot-links">
-        <a href="https://x.com/bryancheang_">X</a>
-        <a href="https://www.linkedin.com/in/bryancheang/">LinkedIn</a>
-        <a href="mailto:{esc(site['email'])}">{esc(site['email'])}</a>
-      </p>
+    <div class="wrap">
+      <div class="in">
+        <span>© 2027 Bryan Cheang</span>
+        <span><a href="https://www.linkedin.com/in/bryancheang/">LinkedIn</a><span class="dot">·</span><a href="https://x.com/bryancheang_">X</a></span>
+      </div>
     </div>
   </footer>
   <script src="/assets/js/site.js"></script>
@@ -380,48 +406,80 @@ def build() -> None:
         f'<li><time datetime="{esc(item["date"])}">{esc(format_news_date(item["date"]))}</time><span>{esc(item["text"])}</span></li>'
         for item in news
     )
-    selected_html = "".join(pub_entry(e) for e in selected)
+    selected_html = "".join(pub_entry(e, compact=True) for e in selected)
+    shelf = [
+        ("cheang2027debating", "Debating Industrial Policy", "Routledge, 2027"),
+        ("cheang2025southeast", "Southeast Asia’s Development", "Oxford University Press, 2025"),
+        ("cheang2023institutions", "Institutions and Economic Development", "Springer, 2023"),
+        ("cheang2022liberalism", "Economic Liberalism and the Developmental State", "Palgrave, 2022"),
+        ("cheang2021unveiled", "Liberalism Unveiled", "World Scientific, 2021"),
+    ]
+    shelf_html = []
+    for key, title, caption in shelf:
+        entry = by_id[key]
+        shelf_html.append(
+            f'<li><a class="shelf-link" href="/publications/{esc(key)}/">'
+            f'<div class="shelf-cover"><img src="/assets/img/covers/{esc(entry["cover"])}" alt="Cover of {esc(title)}"></div>'
+            f'<div class="shelf-text"><div class="shelf-title">{esc(title)}</div>'
+            f'<div class="shelf-meta">{esc(caption)}</div></div></a></li>'
+        )
 
     home = f"""
-    <section class="hero">
-      <div class="hero-copy">
-        <p class="kicker">Political economy</p>
-        <h1>Bryan Cheang</h1>
-        <p class="positioning">{esc(site['positioning'])}</p>
-        <div class="bio">
-          <p>Bryan is the Director and Fellow of the LSE Hayek Programme at STICERD. He is also a Teaching Fellow at the School of Public Policy and the Department of Philosophy, Logic and Scientific Method. He received his PhD in Political Economy from King’s College London, where he is also Senior Fellow at the Centre for the Study of Governance and Society.</p>
-          <p>His research lies at the intersection of philosophy, politics and economics, with particular attention to comparative political economy, the ethics of market exchange, the role of the state in development, industrial policy, and Asian politics.</p>
-          <p>He is the editor of <em>Southeast Asia’s Development</em> (Oxford University Press, 2025) and the author of <em>Institutions and Economic Development</em> (Springer, 2023) and <em>Economic Liberalism and the Developmental State</em> (Palgrave Macmillan, 2022). He is working on a Cambridge Elements series on liberal political economy, and on a critique of mission-oriented industrial strategy.</p>
-        </div>
-        <p class="hero-links"><a href="/publications/">Publications</a><a href="/cv/">Curriculum vitae</a><a href="/contact/">Contact</a></p>
-      </div>
-    </section>
-
-    <section class="feature">
-      <p class="kicker">Forthcoming · Routledge · January 2027</p>
-      <div class="feature-grid">
-        <a class="cover" href="/books/#debating">
-          <img src="/assets/img/covers/debating-industrial-policy.jpg" width="399" height="640" alt="Cover of Debating Industrial Policy: Knowledge, Democracy and Neoliberalism">
-        </a>
+    <div class="wrap">
+      <section class="hero">
         <div>
-          <h2>Debating Industrial Policy</h2>
-          <p class="subtitle">Knowledge, Democracy and Neoliberalism</p>
-          <p class="byline">Bryan Cheang and Lukas Fuchs</p>
-          <p>A structured exchange on the state, knowledge, democracy and climate change. Each position is tested against the other, so the disagreement can be seen clearly.</p>
-          <p class="text-link"><a href="/books/#debating">About the book</a> <a href="{esc(featured['url'])}">Routledge</a></p>
+          <p class="eyebrow">LSE Hayek Programme, STICERD</p>
+          <h1>Bryan Cheang</h1>
+          <p class="pos">Political economist, <br class="mobile-break">London School of Economics <br class="mobile-break">and King’s College London</p>
+          <div class="bio">
+            <p>Bryan is the Director and Fellow of the LSE Hayek Programme at STICERD. He is also a Teaching Fellow at the School of Public Policy and the Department of Philosophy, Logic and Scientific Method. He received his PhD in Political Economy from King’s College London, where he is also Senior Fellow at the Centre for the Study of Governance and Society.</p>
+            <p>He is the editor of <em>Southeast Asia’s Development</em> (Oxford University Press, 2025).</p>
+          </div>
+          <p class="links"><a href="/publications/">Read the research</a><a href="/cv/">Curriculum vitae</a></p>
         </div>
+        <aside class="interests">
+          <p class="ilabel">Research interests</p>
+          <ul>
+            <li>Comparative political economy</li>
+            <li>Ethics of market exchange</li>
+            <li>The state in development</li>
+            <li>Industrial policy</li>
+            <li>Asian politics</li>
+          </ul>
+        </aside>
+      </section>
+    </div>
+
+    <section class="books-banner" aria-label="Books">
+      <div class="wrap">
+        <div class="shelf-head"><p class="shelf-label">Books</p></div>
+        <ul class="shelf">{''.join(shelf_html)}</ul>
       </div>
     </section>
 
-    <section class="block">
-      <div class="section-head"><h2>Selected works</h2><a href="/publications/">All publications</a></div>
-      <div class="pub-list">{selected_html}</div>
-    </section>
+    <div class="wrap">
+      <section class="section">
+        <div class="shead"><p class="slabel">Forthcoming book</p><a class="smore" href="/books/">All books</a></div>
+        <div class="book">
+          <div><a href="/publications/cheang2027debating/"><img class="cover" src="/assets/img/covers/debating-industrial-policy.jpg" width="399" height="640" alt="Cover of Debating Industrial Policy: Knowledge, Democracy and Neoliberalism"></a></div>
+          <div class="booktext">
+            <p class="blabel">With Lukas Fuchs</p>
+            <h2 class="btitle">Debating Industrial Policy</h2>
+            <p class="bsub">Knowledge, Democracy and Neoliberalism</p>
+            <p class="bauth">Bryan Cheang and Lukas Fuchs</p>
+            <p class="bpub">Routledge, 2027</p>
+            <p class="blink"><a href="{esc(featured['url'])}">View on Routledge</a><a href="/publications/cheang2027debating/">About the book</a></p>
+          </div>
+        </div>
+      </section>
+    </div>
 
-    <section class="block">
-      <div class="section-head"><h2>News</h2></div>
-      <ol class="news">{news_html}</ol>
-    </section>
+    <div class="wrap">
+      <section class="section pubs-sec">
+        <div class="shead"><p class="slabel">Selected works</p><a class="smore" href="/publications/">All publications</a></div>
+        <ol class="pubs">{selected_html}</ol>
+      </section>
+    </div>
     """
     write(OUT / "index.html", layout(site, "Home", home, "/"))
 
@@ -447,16 +505,18 @@ def build() -> None:
         year_html = []
         for year, items in years:
             year_html.append(f'<h3 class="year-label">{esc(year)}</h3>')
-            year_html.append("".join(pub_entry(e, show_year=False) for e in items))
-        sections.append(f'<section class="block"><h2>{label}</h2>{"".join(year_html)}</section>')
+            year_html.append('<ol class="pubs">' + "".join(pub_entry(e, show_year=False) for e in items) + "</ol>")
+        sections.append(f'<section class="group"><h2>{label}</h2>{"".join(year_html)}</section>')
 
     pubs = f"""
-    <header class="page-head">
-      <p class="kicker">Research</p>
+    <div class="wrap page">
+    <header>
+      <p class="eyebrow">Research</p>
       <h1>Publications</h1>
       <p class="lede">Books, articles, chapters and policy papers. Open an abstract, or follow a citation to the publisher, a PDF, or a BibTeX record.</p>
     </header>
     {''.join(sections)}
+    </div>
     """
     write(OUT / "publications" / "index.html", layout(site, "Publications", pubs, "/publications/"))
 
@@ -464,11 +524,12 @@ def build() -> None:
         abstract = f'<div class="abstract-full"><h2>Abstract</h2><p>{esc(entry["abstract"])}</p></div>' if entry.get("abstract") else ""
         note = f'<p class="note">{esc(entry["note"])}</p>' if entry.get("note") else ""
         page = f"""
+        <div class="wrap page">
         <article class="record">
-          <p class="kicker">{esc(dict(GROUPS).get(entry['ENTRYTYPE'], 'Publication'))}</p>
-          <h1>{esc(entry.get('title', ''))}</h1>
-          <p class="pub-meta">{esc(join_names(split_names(entry.get('author') or entry.get('editor') or '')))}</p>
-          <p class="pub-venue">{esc(venue_line(entry))} · {esc(entry.get('year', ''))}</p>
+          <p class="eyebrow">{esc(dict(GROUPS).get(entry['ENTRYTYPE'], 'Publication'))}</p>
+          <h1 class="ttl-page">{esc(entry.get('title', ''))}</h1>
+          <p class="authors">{esc(join_names(split_names(entry.get('author') or entry.get('editor') or '')))}</p>
+          <p class="meta">{venue_html(entry)} · {esc(entry.get('year', ''))}</p>
           {links_for(entry)}
           {note}
           {abstract}
@@ -478,6 +539,7 @@ def build() -> None:
           <pre class="bibtex" id="bibtex">{esc(bibtex_block(entry))}</pre>
           <p><button class="text-button" type="button" data-copy="#bibtex">Copy BibTeX</button></p>
         </article>
+        </div>
         """
         write(
             OUT / "publications" / entry["ID"] / "index.html",
@@ -496,13 +558,13 @@ def build() -> None:
         role = "Edited by Bryan Cheang" if entry.get("editor") and not entry.get("author") else join_names(split_names(entry.get("author", "")))
         abstract = f'<p>{esc(entry["abstract"])}</p>' if entry.get("abstract") else ""
         book_html.append(f"""
-        <article class="book" id="{esc(anchor)}">
-          <div class="cover">{cover}</div>
+        <article class="book-detail" id="{esc(anchor)}">
+          <a href="/publications/{esc(entry['ID'])}/">{cover}</a>
           <div>
-            <p class="kicker">{esc(entry.get('year', ''))} · {esc(entry.get('publisher', ''))}</p>
+            <p class="eyebrow">{esc(entry.get('year', ''))} · {esc(entry.get('publisher', ''))}</p>
             <h2>{esc(entry['title'].split(':')[0])}</h2>
-            <p class="subtitle">{esc(entry['title'].split(':', 1)[1].strip()) if ':' in entry['title'] else ''}</p>
-            <p class="byline">{esc(role)}</p>
+            <p class="bsub">{esc(entry['title'].split(':', 1)[1].strip()) if ':' in entry['title'] else ''}</p>
+            <p class="bauth">{esc(role)}</p>
             {abstract}
             {links_for(entry)}
           </div>
@@ -510,7 +572,7 @@ def build() -> None:
         """)
 
     endorsements = """
-    <section class="block endorsements">
+    <section class="endorsements">
       <h2>Advance praise</h2>
       <blockquote>
         <p>Too much of the debate on industrial policy involves protagonists who continually talk past one another. Here at last we have a work which engages seriously across political economic divides. Bryan Cheang and Lukas Fuchs have done a superb job in creating a format which should be a role model for others to follow.</p>
@@ -531,13 +593,15 @@ def build() -> None:
     </section>
     """
     books_page = f"""
-    <header class="page-head">
-      <p class="kicker">Books</p>
+    <div class="wrap page">
+    <header>
+      <p class="eyebrow">Books</p>
       <h1>Books</h1>
       <p class="lede">Monographs and an edited volume, with the forthcoming debate from Routledge.</p>
     </header>
     {''.join(book_html)}
     {endorsements}
+    </div>
     """
     write(OUT / "books" / "index.html", layout(site, "Books", books_page, "/books/"))
 
@@ -553,12 +617,14 @@ def build() -> None:
         </article>
         """)
     talks_page = f"""
-    <header class="page-head">
-      <p class="kicker">Public work</p>
+    <div class="wrap page">
+    <header>
+      <p class="eyebrow">Public work</p>
       <h1>Talks and media</h1>
       <p class="lede">Lectures, interviews and presentations listed on the current site.</p>
     </header>
     <div class="talk-list">{''.join(talk_items)}</div>
+    </div>
     """
     write(OUT / "talks" / "index.html", layout(site, "Talks and media", talks_page, "/talks/"))
 
@@ -574,12 +640,13 @@ def build() -> None:
         return "<ol class='cv-pubs'>" + "".join(items) + "</ol>"
 
     cv = f"""
-    <header class="page-head">
-      <p class="kicker">Curriculum vitae</p>
+    <div class="wrap page">
+    <header>
+      <p class="eyebrow">Curriculum vitae</p>
       <h1>Curriculum vitae</h1>
       <p class="lede">Drawn from the public record on bryancheang.com and the publications listed there. No separate CV file is published on that site.</p>
     </header>
-    <section class="block">
+    <section class="group">
       <h2>Appointments</h2>
       <ul class="plain">
         <li>Director and Fellow, LSE Hayek Programme, STICERD, London School of Economics</li>
@@ -588,28 +655,47 @@ def build() -> None:
         <li>Senior Fellow, Centre for the Study of Governance and Society, King’s College London</li>
       </ul>
     </section>
-    <section class="block">
+    <section class="group">
       <h2>Education</h2>
       <ul class="plain">
         <li>PhD in Political Economy, King’s College London</li>
       </ul>
     </section>
-    <section class="block"><h2>Books</h2>{cv_list('book')}</section>
-    <section class="block"><h2>Articles</h2>{cv_list('article')}</section>
-    <section class="block"><h2>Chapters</h2>{cv_list('incollection')}</section>
-    <section class="block"><h2>Policy papers</h2>{cv_list('techreport')}</section>
-    <section class="block">
+    <section class="group"><h2>Books</h2>{cv_list('book')}</section>
+    <section class="group"><h2>Articles</h2>{cv_list('article')}</section>
+    <section class="group"><h2>Chapters</h2>{cv_list('incollection')}</section>
+    <section class="group"><h2>Policy papers</h2>{cv_list('techreport')}</section>
+    <section class="group">
       <h2>Talks and media</h2>
       <ol class="cv-pubs">
         {''.join(f'<li><span class="cv-year">{esc(t["date"][:4])}</span><span>{esc(t["title"])}. {esc(t["kind"])}, {esc(t["host"])}.</span></li>' for t in talks)}
       </ol>
+      <p class="links"><a href="/talks/">Talks and media</a></p>
     </section>
+    </div>
     """
     write(OUT / "cv" / "index.html", layout(site, "Curriculum vitae", cv, "/cv/"))
 
+    writing_items = "".join(
+        pub_entry(e) for e in entries_sorted if e["ENTRYTYPE"] == "techreport"
+    )
+    writing = f"""
+    <div class="wrap page">
+      <header>
+        <p class="eyebrow">Writing</p>
+        <h1>Writing</h1>
+        <p class="lede">Policy papers and public reports. Academic articles are listed under Research.</p>
+      </header>
+      <ol class="pubs">{writing_items}</ol>
+      <p class="links"><a href="/talks/">Talks and media</a></p>
+    </div>
+    """
+    write(OUT / "writing" / "index.html", layout(site, "Writing", writing, "/writing/"))
+
     contact = f"""
-    <header class="page-head">
-      <p class="kicker">Correspondence</p>
+    <div class="wrap page">
+    <header>
+      <p class="eyebrow">Correspondence</p>
       <h1>Contact</h1>
       <p class="lede">For academic correspondence, the most direct address is the London School of Economics.</p>
     </header>
@@ -618,20 +704,23 @@ def build() -> None:
       <div><dt>X</dt><dd><a href="https://x.com/bryancheang_">x.com/bryancheang_</a></dd></div>
       <div><dt>LinkedIn</dt><dd><a href="https://www.linkedin.com/in/bryancheang/">linkedin.com/in/bryancheang</a></dd></div>
     </dl>
+    </div>
     """
     write(OUT / "contact" / "index.html", layout(site, "Contact", contact, "/contact/"))
 
     missing = """
-    <header class="page-head">
-      <p class="kicker">404</p>
+    <div class="wrap page">
+    <header>
+      <p class="eyebrow">404</p>
       <h1>Page not found</h1>
       <p class="lede">The page you asked for is not on this site.</p>
-      <p class="text-link"><a href="/">Return home</a></p>
+      <p class="links"><a href="/">Return home</a></p>
     </header>
+    </div>
     """
     write(OUT / "404.html", layout(site, "Page not found", missing, "/404.html"))
 
-    urls = ["/", "/publications/", "/books/", "/talks/", "/cv/", "/contact/"]
+    urls = ["/", "/publications/", "/books/", "/writing/", "/talks/", "/cv/", "/contact/"]
     urls += [f"/publications/{e['ID']}/" for e in entries]
     sitemap = ['<?xml version="1.0" encoding="UTF-8"?>', '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">']
     for url in urls:

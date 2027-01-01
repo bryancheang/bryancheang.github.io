@@ -6,7 +6,7 @@ The pages are generated from a single bibliography and a few small data files. T
 
 ## Theme tokens
 
-Colours, font families and weights live in `assets/css/tokens.css`. The present scheme is a neutral ivory and ink placeholder, held until a palette and font pairing are chosen. Layout, spacing and rules live in `assets/css/site.css` and read those tokens. To change the scheme, edit `assets/css/tokens.css` and, if the pairing changes, the matching `@font-face` files in `assets/fonts/`.
+Colours, font families and weights live in `assets/css/tokens.css`. The chosen scheme is pearl grey, claret and charcoal, with Spectral and Hanken Grotesk. Layout lives in `assets/css/site.css` and reads those tokens. The font files are in `assets/fonts/`.
 
 ## Local preview
 

@@ -1,14 +1,10 @@
 (function () {
-  var toggle = document.querySelector("[data-theme-toggle]");
-  if (toggle) {
-    toggle.addEventListener("click", function () {
-      var root = document.documentElement;
-      var current = root.getAttribute("data-theme");
-      var next = current === "dark" ? "light" : current === "light" ? "dark" : (
-        window.matchMedia("(prefers-color-scheme: dark)").matches ? "light" : "dark"
-      );
-      root.setAttribute("data-theme", next);
-      localStorage.setItem("theme", next);
+  var burger = document.querySelector("[data-menu]");
+  var nav = document.querySelector(".nav");
+  if (burger && nav) {
+    burger.addEventListener("click", function () {
+      var open = nav.classList.toggle("is-open");
+      burger.setAttribute("aria-expanded", open ? "true" : "false");
     });
   }
 
