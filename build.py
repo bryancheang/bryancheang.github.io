@@ -395,6 +395,7 @@ def build() -> None:
     site = load_json("site.json")
     news = load_json("news.json")
     talks = load_json("talks.json")
+    endorsements = load_json("endorsements.json")
     entries = parse_bib((ROOT / "bibliography" / "papers.bib").read_text(encoding="utf-8"))
     by_id = {e["ID"]: e for e in entries}
     entries_sorted = sorted(entries, key=lambda e: (-year_of(e), e.get("title", "")))
@@ -407,21 +408,34 @@ def build() -> None:
         for item in news
     )
     selected_html = "".join(pub_entry(e, compact=True) for e in selected)
-    shelf = [
-        ("cheang2027debating", "Debating Industrial Policy", "Routledge, 2027"),
-        ("cheang2025southeast", "Southeast Asia’s Development", "Oxford University Press, 2025"),
-        ("cheang2023institutions", "Institutions and Economic Development", "Springer, 2023"),
-        ("cheang2022liberalism", "Economic Liberalism and the Developmental State", "Palgrave, 2022"),
-        ("cheang2021unveiled", "Liberalism Unveiled", "World Scientific, 2021"),
-    ]
-    shelf_html = []
-    for key, title, caption in shelf:
-        entry = by_id[key]
-        shelf_html.append(
-            f'<li><a class="shelf-link" href="/publications/{esc(key)}/">'
-            f'<div class="shelf-cover"><img src="/assets/img/covers/{esc(entry["cover"])}" alt="Cover of {esc(title)}"></div>'
-            f'<div class="shelf-text"><div class="shelf-title">{esc(title)}</div>'
-            f'<div class="shelf-meta">{esc(caption)}</div></div></a></li>'
+    slides = []
+    dots = []
+    for index, slide in enumerate(endorsements):
+        subtitle = f'<p class="endorse-sub">{esc(slide["subtitle"])}</p>' if slide.get("subtitle") else ""
+        quote = ""
+        if slide.get("quote"):
+            quote = (
+                f'<blockquote class="endorse-quote"><p>{esc(slide["quote"])}</p>'
+                f'<footer><span class="endorse-name">{esc(slide["name"])}</span>'
+                f'<span class="endorse-role">{esc(slide["role"])}</span></footer></blockquote>'
+            )
+        hidden = "false" if index == 0 else "true"
+        slides.append(f"""
+        <article class="endorse-slide{' is-active' if index == 0 else ''}" aria-hidden="{hidden}" aria-roledescription="slide" aria-label="{index + 1} of {len(endorsements)}">
+          <a class="endorse-cover" href="{esc(slide['href'])}"><img src="/assets/img/covers/{esc(slide['cover'])}" alt="Cover of {esc(slide['title'])}"></a>
+          <div class="endorse-copy">
+            <p class="endorse-meta">{esc(slide['publisher'])}</p>
+            <h2 class="endorse-title">{esc(slide['title'])}</h2>
+            {subtitle}
+            {quote}
+            <a class="endorse-link" href="{esc(slide['href'])}">View book</a>
+          </div>
+        </article>
+        """)
+        active = " is-active" if index == 0 else ""
+        current = "true" if index == 0 else "false"
+        dots.append(
+            f'<button class="endorse-dot{active}" type="button" aria-label="Show endorsement {index + 1}" aria-current="{current}"></button>'
         )
 
     home = f"""
@@ -450,10 +464,14 @@ def build() -> None:
       </section>
     </div>
 
-    <section class="books-banner" aria-label="Books">
+    <section class="books-banner endorse" data-carousel aria-roledescription="carousel" aria-label="Book endorsements" tabindex="0">
       <div class="wrap">
-        <div class="shelf-head"><p class="shelf-label">Books</p></div>
-        <ul class="shelf">{''.join(shelf_html)}</ul>
+        <div class="endorse-stage">{''.join(slides)}</div>
+        <div class="endorse-controls">
+          <button class="endorse-arrow" type="button" data-prev aria-label="Previous endorsement">Previous</button>
+          <div class="endorse-dots">{''.join(dots)}</div>
+          <button class="endorse-arrow" type="button" data-next aria-label="Next endorsement">Next</button>
+        </div>
       </div>
     </section>
 
@@ -557,6 +575,15 @@ def build() -> None:
             cover = f'<div class="cover-fallback"><span>{esc(entry["title"])}</span></div>'
         role = "Edited by Bryan Cheang" if entry.get("editor") and not entry.get("author") else join_names(split_names(entry.get("author", "")))
         abstract = f'<p>{esc(entry["abstract"])}</p>' if entry.get("abstract") else ""
+        praise = []
+        for slide in endorsements:
+            if slide["book"] != entry["ID"] or not slide.get("quote"):
+                continue
+            praise.append(
+                f'<blockquote class="book-praise"><p>{esc(slide["quote"])}</p>'
+                f'<footer><span class="endorse-name">{esc(slide["name"])}</span>'
+                f'<span class="endorse-role">{esc(slide["role"])}</span></footer></blockquote>'
+            )
         book_html.append(f"""
         <article class="book-detail" id="{esc(anchor)}">
           <a href="/publications/{esc(entry['ID'])}/">{cover}</a>
@@ -567,31 +594,11 @@ def build() -> None:
             <p class="bauth">{esc(role)}</p>
             {abstract}
             {links_for(entry)}
+            {''.join(praise)}
           </div>
         </article>
         """)
 
-    endorsements = """
-    <section class="endorsements">
-      <h2>Advance praise</h2>
-      <blockquote>
-        <p>Too much of the debate on industrial policy involves protagonists who continually talk past one another. Here at last we have a work which engages seriously across political economic divides. Bryan Cheang and Lukas Fuchs have done a superb job in creating a format which should be a role model for others to follow.</p>
-        <footer>Mark Pennington, Professor of Political Economy and Public Policy, King’s College London</footer>
-      </blockquote>
-      <blockquote>
-        <p>Debate is at the heart of democracy, and as we retreat into our echo chambers, we risk losing the art of it. Debating Industrial Policy is a rare example of such a debate. Lukas Fuchs and Bryan Cheang disagree profoundly about the state, knowledge, democracy and climate, yet argue with rigour and good faith.</p>
-        <footer>Rainer Kattel, Professor of Innovation and Public Governance, University College London</footer>
-      </blockquote>
-      <blockquote>
-        <p>This book is impressive. By performing an academic debate between competing positions, Fuchs and Cheang identify how to understand key arguments on modern industrial policy and avoid the usual problem of talking at cross purposes.</p>
-        <footer>Paul Cairney, Professor of Politics and Public Policy, University of Stirling</footer>
-      </blockquote>
-      <blockquote>
-        <p>Industrial policy remains one of the most contested policy areas. This book gives an honest assessment of both sides of the argument, allowing the reader to form an educated view.</p>
-        <footer>Tim Besley, School Professor of Economics and Political Science, LSE</footer>
-      </blockquote>
-    </section>
-    """
     books_page = f"""
     <div class="wrap page">
     <header>
@@ -600,7 +607,6 @@ def build() -> None:
       <p class="lede">Monographs and an edited volume, with the forthcoming debate from Routledge.</p>
     </header>
     {''.join(book_html)}
-    {endorsements}
     </div>
     """
     write(OUT / "books" / "index.html", layout(site, "Books", books_page, "/books/"))
