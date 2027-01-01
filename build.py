@@ -127,6 +127,19 @@ def keywords(entry: dict) -> set[str]:
     return {k.strip().lower() for k in entry.get("keywords", "").split(",") if k.strip()}
 
 
+def entry_tags(entry: dict) -> list[str]:
+    return [t.strip() for t in entry.get("tags", "").split(",") if t.strip()]
+
+
+def tag_slug(name: str) -> str:
+    return re.sub(r"[^a-z0-9]+", "-", name.lower()).strip("-")
+
+
+def youtube_id(url: str) -> str:
+    match = re.search(r"(?:v=|youtu\.be/|embed/)([A-Za-z0-9_-]{11})", url or "")
+    return match.group(1) if match else ""
+
+
 def year_of(entry: dict) -> int:
     try:
         return int(entry.get("year", "0"))
@@ -199,7 +212,7 @@ def citation_text(entry: dict) -> str:
 
 
 def bibtex_block(entry: dict) -> str:
-    skip = {"ENTRYTYPE", "ID", "keywords", "cover", "pdf"}
+    skip = {"ENTRYTYPE", "ID", "keywords", "tags", "cover", "pdf"}
     lines = [f"@{entry['ENTRYTYPE']}{{{entry['ID']},"]
     for key, value in entry.items():
         if key in skip or not value:
@@ -238,47 +251,71 @@ def venue_html(entry: dict) -> str:
     return esc(entry.get("institution", ""))
 
 
-def links_for(entry: dict, compact: bool = False) -> str:
+def links_for(entry: dict) -> str:
     items = []
     if entry.get("pdf"):
         items.append(f'<a href="{esc(entry["pdf"])}">PDF</a>')
     if entry.get("doi"):
         items.append(f'<a href="https://doi.org/{esc(entry["doi"])}">DOI</a>')
-    elif entry.get("url") and not compact:
-        items.append(f'<a href="{esc(entry["url"])}">Publisher</a>')
-    elif entry.get("url") and compact and not entry.get("pdf"):
-        items.append(f'<a href="{esc(entry["url"])}">Publisher</a>')
-    if not compact:
-        if entry.get("url") and entry.get("doi"):
-            items.append(f'<a href="{esc(entry["url"])}">Publisher</a>')
-        if "oa" in keywords(entry):
-            items.append('<span class="oa">Open access</span>')
-        if "forthcoming" in keywords(entry):
-            items.append('<span class="oa">Forthcoming</span>')
     items.append(f'<a href="/publications/{esc(entry["ID"])}/">Cite</a>')
     return '<span class="pub-links">' + '<span class="sep">·</span>'.join(items) + "</span>"
 
 
-def pub_entry(entry: dict, show_year: bool = True, compact: bool = False) -> str:
+def tags_html(entry: dict) -> str:
+    tags = entry_tags(entry)
+    if not tags:
+        return ""
+    buttons = "".join(
+        f'<button class="pub-tag" type="button" data-filter-tag="{esc(tag_slug(tag))}">{esc(tag)}</button>'
+        for tag in tags
+    )
+    return f'<p class="pub-tags">{buttons}</p>'
+
+
+def pub_entry(entry: dict, show_year: bool = True, compact: bool = False, show_tags: bool = False) -> str:
     names = join_names(split_names(entry.get("author") or ""))
     if entry.get("editor") and not entry.get("author"):
         names = join_names(split_names(entry["editor"])) + " (ed.)"
     year = f'<span class="yr">{esc(entry.get("year", ""))}</span>' if show_year else ""
-    item_class = "" if show_year else ' class="flat"'
+    classes = []
+    if not show_year:
+        classes.append("flat")
+    if show_tags:
+        classes.append("pub-item")
+    item_class = f' class="{" ".join(classes)}"' if classes else ""
     abstract = ""
     if entry.get("abstract") and not compact:
         abstract = (
             '<details class="abstract"><summary>Abstract</summary>'
             f'<p>{esc(entry["abstract"])}</p></details>'
         )
+    attrs = ""
+    tags_block = ""
+    if show_tags:
+        search = " ".join(
+            part for part in (
+                entry.get("title", ""),
+                names,
+                venue_line(entry),
+                entry.get("year", ""),
+                " ".join(entry_tags(entry)),
+            ) if part
+        )
+        attrs = (
+            f' data-type="{esc(entry["ENTRYTYPE"])}"'
+            f' data-tags="{esc(" ".join(tag_slug(tag) for tag in entry_tags(entry)))}"'
+            f' data-search="{esc(search.lower())}"'
+        )
+        tags_block = tags_html(entry)
     return f"""
-    <li{item_class}>
+    <li{item_class}{attrs}>
       {year}
       <div class="pt">
         <a class="ttl" href="/publications/{esc(entry['ID'])}/">{esc(entry.get('title', ''))}</a>
         <span class="authors">{esc(names)}</span>
         <span class="meta">{venue_html(entry)}</span>
-        {links_for(entry, compact=compact)}
+        {tags_block}
+        {links_for(entry)}
         {abstract}
       </div>
     </li>
@@ -397,6 +434,16 @@ def build() -> None:
     talks = load_json("talks.json")
     endorsements = load_json("endorsements.json")
     entries = parse_bib((ROOT / "bibliography" / "papers.bib").read_text(encoding="utf-8"))
+    interests = site["research_interests"]
+    publication_tags = site["publication_tags"]
+    allowed_tags = set(publication_tags)
+    for entry in entries:
+        tags = entry_tags(entry)
+        if not tags:
+            raise SystemExit(f"{entry['ID']} has no tags")
+        unknown = [tag for tag in tags if tag not in allowed_tags]
+        if unknown:
+            raise SystemExit(f"{entry['ID']} has unknown tags: {', '.join(unknown)}")
     by_id = {e["ID"]: e for e in entries}
     entries_sorted = sorted(entries, key=lambda e: (-year_of(e), e.get("title", "")))
 
@@ -408,6 +455,7 @@ def build() -> None:
         for item in news
     )
     selected_html = "".join(pub_entry(e, compact=True) for e in selected)
+    interest_items = "".join(f"<li>{esc(item)}</li>" for item in interests)
     slides = []
     dots = []
     for index, slide in enumerate(endorsements):
@@ -442,23 +490,17 @@ def build() -> None:
     <div class="wrap">
       <section class="hero">
         <div>
-          <p class="eyebrow">LSE Hayek Programme, STICERD</p>
           <h1>Bryan Cheang</h1>
           <p class="pos">Political economist, <br class="mobile-break">London School of Economics <br class="mobile-break">and King’s College London</p>
           <div class="bio">
             <p>Bryan is the Director and Fellow of the LSE Hayek Programme at STICERD. He is also a Teaching Fellow at the School of Public Policy and the Department of Philosophy, Logic and Scientific Method. He received his PhD in Political Economy from King’s College London, where he is also Senior Fellow at the Centre for the Study of Governance and Society.</p>
             <p>He is the editor of <em>Southeast Asia’s Development</em> (Oxford University Press, 2025).</p>
           </div>
-          <p class="links"><a href="/publications/">Read the research</a><a href="/cv/">Curriculum vitae</a></p>
         </div>
         <aside class="interests">
           <p class="ilabel">Research interests</p>
           <ul>
-            <li>Comparative political economy</li>
-            <li>Ethics of market exchange</li>
-            <li>The state in development</li>
-            <li>Industrial policy</li>
-            <li>Asian politics</li>
+            {interest_items}
           </ul>
         </aside>
       </section>
@@ -481,12 +523,10 @@ def build() -> None:
         <div class="book">
           <div><a href="/publications/cheang2027debating/"><img class="cover" src="/assets/img/covers/debating-industrial-policy.jpg" width="399" height="640" alt="Cover of Debating Industrial Policy: Knowledge, Democracy and Neoliberalism"></a></div>
           <div class="booktext">
-            <p class="blabel">With Lukas Fuchs</p>
             <h2 class="btitle">Debating Industrial Policy</h2>
             <p class="bsub">Knowledge, Democracy and Neoliberalism</p>
-            <p class="bauth">Bryan Cheang and Lukas Fuchs</p>
             <p class="bpub">Routledge, 2027</p>
-            <p class="blink"><a href="{esc(featured['url'])}">View on Routledge</a><a href="/publications/cheang2027debating/">About the book</a></p>
+            <p class="blink"><a href="{esc(featured['url'])}">View on Routledge</a></p>
           </div>
         </div>
       </section>
@@ -523,17 +563,43 @@ def build() -> None:
         year_html = []
         for year, items in years:
             year_html.append(f'<h3 class="year-label">{esc(year)}</h3>')
-            year_html.append('<ol class="pubs">' + "".join(pub_entry(e, show_year=False) for e in items) + "</ol>")
-        sections.append(f'<section class="group"><h2>{label}</h2>{"".join(year_html)}</section>')
+            year_html.append(
+                '<ol class="pubs">'
+                + "".join(pub_entry(e, show_year=False, show_tags=True) for e in items)
+                + "</ol>"
+            )
+        sections.append(
+            f'<section class="group" data-group="{esc(kind)}"><h2>{label}</h2>{"".join(year_html)}</section>'
+        )
 
+    type_filters = [("all", "All")] + [(kind, label) for kind, label in GROUPS]
+    type_buttons = "".join(
+        f'<button class="filter-chip" type="button" data-type-filter="{esc(kind)}" aria-pressed="{"true" if kind == "all" else "false"}">{esc(label)}</button>'
+        for kind, label in type_filters
+    )
+    tag_buttons = "".join(
+        f'<button class="filter-chip" type="button" data-tag-filter="{esc(tag_slug(tag))}" aria-pressed="false">{esc(tag)}</button>'
+        for tag in publication_tags
+    )
     pubs = f"""
     <div class="wrap page">
     <header>
       <p class="eyebrow">Research</p>
       <h1>Publications</h1>
-      <p class="lede">Books, articles, chapters and policy papers. Open an abstract, or follow a citation to the publisher, a PDF, or a BibTeX record.</p>
+      <p class="lede">Books, articles, chapters and policy papers. Open an abstract, or follow a PDF, a DOI, or a citation record.</p>
     </header>
+    <div class="filters" data-filters>
+      <div class="filter-row" role="group" aria-label="Publication type">{type_buttons}</div>
+      <div class="filter-row" role="group" aria-label="Topic">{tag_buttons}</div>
+      <label class="filter-search">Search
+        <input type="search" data-search-filter placeholder="Title, author or venue" autocomplete="off">
+      </label>
+      <p class="filter-status" data-filter-status aria-live="polite"></p>
+    </div>
+    <div data-pub-list>
     {''.join(sections)}
+    </div>
+    <p class="filter-empty" data-filter-empty hidden>No publications match these filters.</p>
     </div>
     """
     write(OUT / "publications" / "index.html", layout(site, "Publications", pubs, "/publications/"))
@@ -613,26 +679,40 @@ def build() -> None:
 
     talk_items = []
     for talk in talks:
-        talk_items.append(f"""
-        <article class="talk">
-          <time datetime="{esc(talk['date'])}">{esc(format_news_date(talk['date']))}</time>
-          <div>
-            <h2><a href="{esc(talk['href'])}">{esc(talk['title'])}</a></h2>
-            <p>{esc(talk['kind'])} · {esc(talk['host'])}</p>
-          </div>
-        </article>
-        """)
+        video = youtube_id(talk.get("href", ""))
+        meta = f'<p>{esc(talk["kind"])} · {esc(talk["host"])}</p>'
+        when = f'<time datetime="{esc(talk["date"])}">{esc(format_news_date(talk["date"]))}</time>'
+        if video:
+            talk_items.append(f"""
+            <article class="talk-card">
+              <button class="talk-media" type="button" data-embed="{esc(video)}" aria-label="Play {esc(talk['title'])}">
+                <img src="https://i.ytimg.com/vi/{esc(video)}/hqdefault.jpg" alt="" width="480" height="360">
+                <span class="talk-play" aria-hidden="true"></span>
+              </button>
+              {when}
+              <h2>{esc(talk['title'])}</h2>
+              {meta}
+            </article>
+            """)
+        else:
+            talk_items.append(f"""
+            <article class="talk-card talk-plain">
+              {when}
+              <h2><a href="{esc(talk['href'])}">{esc(talk['title'])}</a></h2>
+              {meta}
+            </article>
+            """)
     talks_page = f"""
     <div class="wrap page">
     <header>
       <p class="eyebrow">Public work</p>
-      <h1>Talks and media</h1>
-      <p class="lede">Lectures, interviews and presentations listed on the current site.</p>
+      <h1>Talks &amp; media</h1>
+      <p class="lede">Lectures, interviews and presentations.</p>
     </header>
-    <div class="talk-list">{''.join(talk_items)}</div>
+    <div class="talk-grid">{''.join(talk_items)}</div>
     </div>
     """
-    write(OUT / "talks" / "index.html", layout(site, "Talks and media", talks_page, "/talks/"))
+    write(OUT / "talks" / "index.html", layout(site, "Talks & media", talks_page, "/talks/"))
 
     def cv_list(kind: str) -> str:
         items = []
@@ -680,7 +760,8 @@ def build() -> None:
     </section>
     </div>
     """
-    write(OUT / "cv" / "index.html", layout(site, "Curriculum vitae", cv, "/cv/"))
+    if site.get("cv_published"):
+        write(OUT / "cv" / "index.html", layout(site, "Curriculum vitae", cv, "/cv/"))
 
     writing_items = "".join(
         pub_entry(e) for e in entries_sorted if e["ENTRYTYPE"] == "techreport"
@@ -693,23 +774,23 @@ def build() -> None:
         <p class="lede">Policy papers and public reports. Academic articles are listed under Research.</p>
       </header>
       <ol class="pubs">{writing_items}</ol>
-      <p class="links"><a href="/talks/">Talks and media</a></p>
+      <p class="links"><a href="/talks/">Talks &amp; media</a></p>
     </div>
     """
     write(OUT / "writing" / "index.html", layout(site, "Writing", writing, "/writing/"))
 
+    contact_cards = "".join(
+        f'<a class="contact-card" href="{esc(item["href"])}"><span class="contact-label">{esc(item["label"])}</span>'
+        f'<span class="contact-value">{esc(item["value"])}</span></a>'
+        for item in site["contact"]
+    )
     contact = f"""
     <div class="wrap page">
     <header>
       <p class="eyebrow">Correspondence</p>
       <h1>Contact</h1>
-      <p class="lede">For academic correspondence, the most direct address is the London School of Economics.</p>
     </header>
-    <dl class="contact">
-      <div><dt>Email</dt><dd><a href="mailto:{esc(site['email'])}">{esc(site['email'])}</a></dd></div>
-      <div><dt>X</dt><dd><a href="https://x.com/bryancheang_">x.com/bryancheang_</a></dd></div>
-      <div><dt>LinkedIn</dt><dd><a href="https://www.linkedin.com/in/bryancheang/">linkedin.com/in/bryancheang</a></dd></div>
-    </dl>
+    <div class="contact-grid">{contact_cards}</div>
     </div>
     """
     write(OUT / "contact" / "index.html", layout(site, "Contact", contact, "/contact/"))
@@ -726,7 +807,9 @@ def build() -> None:
     """
     write(OUT / "404.html", layout(site, "Page not found", missing, "/404.html"))
 
-    urls = ["/", "/publications/", "/books/", "/writing/", "/talks/", "/cv/", "/contact/"]
+    urls = ["/", "/publications/", "/books/", "/writing/", "/talks/", "/contact/"]
+    if site.get("cv_published"):
+        urls.append("/cv/")
     urls += [f"/publications/{e['ID']}/" for e in entries]
     sitemap = ['<?xml version="1.0" encoding="UTF-8"?>', '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">']
     for url in urls:

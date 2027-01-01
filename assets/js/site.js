@@ -77,4 +77,89 @@
       });
     });
   });
+
+  var filters = document.querySelector("[data-filters]");
+  if (filters) {
+    var items = Array.prototype.slice.call(document.querySelectorAll(".pub-item"));
+    var typeButtons = Array.prototype.slice.call(filters.querySelectorAll("[data-type-filter]"));
+    var tagButtons = Array.prototype.slice.call(filters.querySelectorAll("[data-tag-filter]"));
+    var search = filters.querySelector("[data-search-filter]");
+    var status = filters.querySelector("[data-filter-status]");
+    var empty = document.querySelector("[data-filter-empty]");
+    var activeType = "all";
+    var activeTag = "";
+
+    function setPressed(buttons, attr, value) {
+      buttons.forEach(function (button) {
+        button.setAttribute("aria-pressed", button.getAttribute(attr) === value ? "true" : "false");
+      });
+    }
+
+    function apply() {
+      var query = (search && search.value ? search.value : "").trim().toLowerCase();
+      var shown = 0;
+      items.forEach(function (item) {
+        var typeOk = activeType === "all" || item.getAttribute("data-type") === activeType;
+        var tags = (item.getAttribute("data-tags") || "").split(/\s+/);
+        var tagOk = !activeTag || tags.indexOf(activeTag) !== -1;
+        var textOk = !query || (item.getAttribute("data-search") || "").indexOf(query) !== -1;
+        var visible = typeOk && tagOk && textOk;
+        item.hidden = !visible;
+        if (visible) shown += 1;
+      });
+      document.querySelectorAll("[data-pub-list] .pubs").forEach(function (list) {
+        var any = Array.prototype.some.call(list.children, function (item) { return !item.hidden; });
+        list.hidden = !any;
+        var label = list.previousElementSibling;
+        if (label && label.classList.contains("year-label")) label.hidden = !any;
+      });
+      document.querySelectorAll("[data-group]").forEach(function (group) {
+        var any = Array.prototype.some.call(group.querySelectorAll(".pub-item"), function (item) { return !item.hidden; });
+        group.hidden = !any;
+      });
+      document.querySelectorAll("[data-filter-tag]").forEach(function (button) {
+        button.setAttribute("aria-pressed", button.getAttribute("data-filter-tag") === activeTag ? "true" : "false");
+      });
+      if (status) {
+        status.textContent = shown === items.length ? "" : shown + (shown === 1 ? " publication" : " publications");
+      }
+      if (empty) empty.hidden = shown !== 0;
+    }
+
+    typeButtons.forEach(function (button) {
+      button.addEventListener("click", function () {
+        activeType = button.getAttribute("data-type-filter");
+        setPressed(typeButtons, "data-type-filter", activeType);
+        apply();
+      });
+    });
+    function chooseTag(tag) {
+      activeTag = activeTag === tag ? "" : tag;
+      setPressed(tagButtons, "data-tag-filter", activeTag);
+      apply();
+    }
+    tagButtons.forEach(function (button) {
+      button.addEventListener("click", function () {
+        chooseTag(button.getAttribute("data-tag-filter"));
+      });
+    });
+    document.querySelectorAll("[data-filter-tag]").forEach(function (button) {
+      button.addEventListener("click", function () {
+        chooseTag(button.getAttribute("data-filter-tag"));
+      });
+    });
+    if (search) search.addEventListener("input", apply);
+  }
+
+  document.querySelectorAll("[data-embed]").forEach(function (button) {
+    button.addEventListener("click", function () {
+      var id = button.getAttribute("data-embed");
+      var frame = document.createElement("iframe");
+      frame.src = "https://www.youtube-nocookie.com/embed/" + id + "?autoplay=1";
+      frame.title = button.getAttribute("aria-label").replace(/^Play /, "");
+      frame.allow = "accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture";
+      frame.allowFullscreen = true;
+      button.replaceWith(frame);
+    });
+  });
 })();

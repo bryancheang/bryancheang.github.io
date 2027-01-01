@@ -7,17 +7,52 @@
   "email": "b.cheang@lse.ac.uk",
   "email_note": "London School of Economics",
   "locale": "en_GB",
+  "cv_published": false,
   "nav": [
     {"href": "/", "label": "About"},
     {"href": "/publications/", "label": "Research"},
     {"href": "/books/", "label": "Books"},
-    {"href": "/cv/", "label": "CV"},
     {"href": "/writing/", "label": "Writing"},
+    {"href": "/talks/", "label": "Talks & media"},
     {"href": "/contact/", "label": "Contact"}
+  ],
+  "research_interests": [
+    "Comparative political economy",
+    "Ethics of market exchange",
+    "The state in development",
+    "Industrial policy",
+    "Asian politics"
+  ],
+  "publication_tags": [
+    "Development",
+    "Political Economy",
+    "Liberalism and Political Theory"
   ],
   "links": [
     {"label": "X", "href": "https://x.com/bryancheang_"},
     {"label": "LinkedIn", "href": "https://www.linkedin.com/in/bryancheang/"}
+  ],
+  "contact": [
+    {
+      "label": "Email",
+      "value": "b.cheang@lse.ac.uk",
+      "href": "mailto:b.cheang@lse.ac.uk"
+    },
+    {
+      "label": "X",
+      "value": "@bryancheang_",
+      "href": "https://x.com/bryancheang_"
+    },
+    {
+      "label": "LinkedIn",
+      "value": "linkedin.com/in/bryancheang",
+      "href": "https://www.linkedin.com/in/bryancheang/"
+    },
+    {
+      "label": "LSE",
+      "value": "lse.ac.uk/people/bryan-cheang",
+      "href": "https://www.lse.ac.uk/people/bryan-cheang"
+    }
   ],
   "selected": [
     "cheang2026hayek",

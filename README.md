@@ -29,6 +29,7 @@ Open `http://127.0.0.1:4173`.
    - `url` — publisher page
    - `keywords = {oa}` — marks the item as open access
    - `keywords = {selected}` — also lists it under Selected works on the home page
+   - `tags = {Development, Political Economy}` — one or more of `Development`, `Political Economy`, and `Liberalism and Political Theory`
    - `cover = {filename.jpg}` — for a book, after placing the image in `assets/img/covers/`
 5. Run `python3 build.py` and commit the bibliography change. The GitHub Actions workflow rebuilds the site.
 
@@ -47,7 +48,21 @@ Use `YYYY-MM-DD`, or `YYYY-MM` when only the month is known.
 
 ## Add a talk
 
-Open `data/talks.json` and add the date, title, kind, host, and link.
+Open `data/talks.json` and add the date, title, kind, host, and link. A YouTube link is shown as a click-to-load video. Any other link stays a plain link.
+
+## Contact details
+
+The four contact cards are listed in `data/site.json` under `contact`. Change a label, the visible text, or the URL there, then rebuild.
+
+## Curriculum vitae
+
+The CV page is kept in `build.py` but is not published. To restore it:
+
+1. Set `"cv_published": true` in `data/site.json`.
+2. Add `{"href": "/cv/", "label": "CV"}` to the `nav` list in the same file.
+3. Run `python3 build.py`.
+
+The page is then written to `_site/cv/` and included in the sitemap.
 
 ## Deployment
 
