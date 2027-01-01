@@ -1,0 +1,49 @@
+/* Theme tokens. Swap this file to change the palette and type pairing.
+   Placeholder scheme: neutral ivory and ink, until a palette and font pairing are chosen. */
+
+:root {
+  --paper: #f7f5f1;
+  --paper-raised: #fcfbf8;
+  --ink: #1a1917;
+  --ink-soft: #4a4742;
+  --ink-faint: #736e66;
+  --rule: #ddd8cf;
+  --rule-strong: #c5bfb4;
+  --accent: #1a1917;
+  --accent-hover: #000000;
+
+  --serif: "EB Garamond", "Palatino Linotype", Palatino, "Times New Roman", serif;
+  --sans: "Source Sans 3", "Helvetica Neue", Helvetica, Arial, sans-serif;
+  --mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+
+  --weight-label: 300;
+  --weight-body: 400;
+  --weight-heading: 400;
+  --weight-medium: 500;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --paper: #161513;
+    --paper-raised: #1d1c19;
+    --ink: #ece8e1;
+    --ink-soft: #c8c2b8;
+    --ink-faint: #9a948a;
+    --rule: #3a3732;
+    --rule-strong: #555049;
+    --accent: #ece8e1;
+    --accent-hover: #ffffff;
+  }
+}
+
+:root[data-theme="dark"] {
+  --paper: #161513;
+  --paper-raised: #1d1c19;
+  --ink: #ece8e1;
+  --ink-soft: #c8c2b8;
+  --ink-faint: #9a948a;
+  --rule: #3a3732;
+  --rule-strong: #555049;
+  --accent: #ece8e1;
+  --accent-hover: #ffffff;
+}
