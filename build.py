@@ -322,7 +322,7 @@ def pub_entry(entry: dict, show_year: bool = True, compact: bool = False, show_t
     """
 
 
-def layout(site: dict, title: str, body: str, path: str, extra_head: str = "") -> str:
+def layout(site: dict, title: str, body: str, path: str, extra_head: str = "", og_image: str = "") -> str:
     nav = []
     for item in site["nav"]:
         current = ' aria-current="page"' if path.rstrip("/") == item["href"].rstrip("/") or (path == "/" and item["href"] == "/") else ""
@@ -342,7 +342,7 @@ def layout(site: dict, title: str, body: str, path: str, extra_head: str = "") -
   <meta property="og:type" content="website">
   <meta property="og:url" content="{esc(canonical)}">
   <meta property="og:locale" content="en_GB">
-  <meta property="og:image" content="{esc(site['url'])}/assets/img/covers/debating-industrial-policy.jpg">
+  <meta property="og:image" content="{esc(site['url'])}{esc(og_image or '/assets/img/covers/debating-industrial-policy.jpg')}">
   <meta name="twitter:card" content="summary">
   <link rel="icon" href="/assets/img/favicon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="/assets/css/tokens.css">
@@ -497,11 +497,17 @@ def build() -> None:
             <p>He is the editor of <em>Southeast Asia’s Development</em>.</p>
           </div>
         </div>
-        <aside class="interests">
-          <p class="ilabel">Research interests</p>
-          <ul>
-            {interest_items}
-          </ul>
+        <aside class="hero-side">
+          <picture class="portrait">
+            <source type="image/webp" srcset="/assets/img/bryan-cheang-240.webp 1x, /assets/img/bryan-cheang-480.webp 2x">
+            <img src="/assets/img/bryan-cheang-240.jpg" srcset="/assets/img/bryan-cheang-480.jpg 2x" width="220" height="275" alt="Bryan Cheang">
+          </picture>
+          <div class="interests">
+            <p class="ilabel">Research interests</p>
+            <ul>
+              {interest_items}
+            </ul>
+          </div>
         </aside>
       </section>
     </div>
@@ -539,7 +545,7 @@ def build() -> None:
       </section>
     </div>
     """
-    write(OUT / "index.html", layout(site, "Home", home, "/"))
+    write(OUT / "index.html", layout(site, "Home", home, "/", og_image="/assets/img/bryan-cheang-480.jpg"))
 
     # Publications
     sections = []

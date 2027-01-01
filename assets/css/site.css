@@ -160,9 +160,24 @@ h1 {
   text-decoration-thickness: 1px;
   text-underline-offset: 4px;
 }
-.interests {
+.hero-side {
   border-left: 1px solid var(--rule);
-  padding: 4px 0 0 32px;
+  padding: 0 0 0 32px;
+}
+.portrait {
+  display: block;
+  width: 220px;
+  margin: 0 0 28px;
+}
+.portrait img {
+  width: 100%;
+  height: auto;
+  aspect-ratio: 4 / 5;
+  object-fit: cover;
+  border: 1px solid var(--rule);
+}
+.interests {
+  padding: 0;
 }
 .ilabel {
   color: var(--accent);
@@ -699,6 +714,13 @@ h1 {
 @media (max-width: 860px) {
   .wrap { width: min(1260px, calc(100% - 40px)); }
   .hero { grid-template-columns: 1fr; gap: 0; }
+  .hero-side {
+    order: -1;
+    border-left: 0;
+    padding: 0;
+    margin: 0 0 22px;
+  }
+  .portrait { width: 140px; margin: 0; }
   .interests { display: none; }
   h1 { font-size: clamp(3rem, 12vw, 72px); }
   .endorse-stage { min-height: 0; }
