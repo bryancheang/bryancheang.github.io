@@ -168,7 +168,7 @@ def citation_text(entry: dict) -> str:
     names = split_names(entry.get("author") or entry.get("editor") or "")
     who = join_names(names)
     if entry.get("editor") and not entry.get("author"):
-        who += ", ed." if len(names) == 1 else ", eds."
+        who += ", ed" if len(names) == 1 else ", eds"
     year = entry.get("year", "")
     title = entry.get("title", "")
     kind = entry["ENTRYTYPE"]
@@ -389,16 +389,12 @@ def build() -> None:
         <h1>Bryan Cheang</h1>
         <p class="positioning">{esc(site['positioning'])}</p>
         <div class="bio">
-          <p>Bryan is the Director and Fellow of the LSE Hayek Program at STICERD. He is also a Teaching Fellow at the School of Public Policy and the Department of Philosophy, Logic and Scientific Method. He received his PhD in Political Economy from King’s College London, where he is also Senior Fellow at the Centre for the Study of Governance and Society.</p>
+          <p>Bryan is the Director and Fellow of the LSE Hayek Programme at STICERD. He is also a Teaching Fellow at the School of Public Policy and the Department of Philosophy, Logic and Scientific Method. He received his PhD in Political Economy from King’s College London, where he is also Senior Fellow at the Centre for the Study of Governance and Society.</p>
           <p>His research lies at the intersection of philosophy, politics and economics, with particular attention to comparative political economy, the ethics of market exchange, the role of the state in development, industrial policy, and Asian politics.</p>
-          <p>He is the author of several books, including <em>Southeast Asia’s Development</em> (Oxford University Press, 2025), <em>Institutions and Economic Development</em> (Springer, 2023) and <em>Economic Liberalism and the Developmental State</em> (Palgrave Macmillan, 2022). He is working on a Cambridge Elements series on liberal political economy, and on a critique of mission-oriented industrial strategy.</p>
+          <p>He is the editor of <em>Southeast Asia’s Development</em> (Oxford University Press, 2025) and the author of <em>Institutions and Economic Development</em> (Springer, 2023) and <em>Economic Liberalism and the Developmental State</em> (Palgrave Macmillan, 2022). He is working on a Cambridge Elements series on liberal political economy, and on a critique of mission-oriented industrial strategy.</p>
         </div>
         <p class="hero-links"><a href="/publications/">Publications</a><a href="/cv/">Curriculum vitae</a><a href="/contact/">Contact</a></p>
       </div>
-      <figure class="portrait">
-        <div class="portrait-frame" aria-hidden="true"><span>BC</span></div>
-        <figcaption>Portrait to follow</figcaption>
-      </figure>
     </section>
 
     <section class="feature">
@@ -586,7 +582,7 @@ def build() -> None:
     <section class="block">
       <h2>Appointments</h2>
       <ul class="plain">
-        <li>Director and Fellow, LSE Hayek Program, STICERD, London School of Economics</li>
+        <li>Director and Fellow, LSE Hayek Programme, STICERD, London School of Economics</li>
         <li>Teaching Fellow, School of Public Policy, London School of Economics</li>
         <li>Teaching Fellow, Department of Philosophy, Logic and Scientific Method, London School of Economics</li>
         <li>Senior Fellow, Centre for the Study of Governance and Society, King’s College London</li>

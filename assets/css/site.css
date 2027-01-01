@@ -146,10 +146,6 @@ h3 a { color: var(--ink); text-decoration: none; }
 h3 a:hover { color: var(--accent); }
 
 .hero {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) 10.5rem;
-  gap: 3.5rem;
-  align-items: start;
   padding-bottom: 3.2rem;
   border-bottom: 1px solid var(--rule);
 }
