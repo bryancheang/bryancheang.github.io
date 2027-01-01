@@ -1,0 +1,21 @@
+/* Theme tokens for the chosen claret and charcoal scheme. */
+
+:root {
+  --paper: #EDF0F3;
+  --ink: #1A1A1A;
+  --muted: #555555;
+  --rule: #D6D6D6;
+  --accent: #681D2B;
+  --band: #23262B;
+  --band-title: #F2F3F5;
+  --band-caption: #B9BEC5;
+
+  --serif: "Spectral", "Palatino Linotype", Palatino, "Times New Roman", serif;
+  --sans: "Hanken Grotesk", "Helvetica Neue", Helvetica, Arial, sans-serif;
+  --mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+
+  --weight-light: 300;
+  --weight-body: 400;
+  --weight-label: 400;
+  --weight-medium: 500;
+}
