@@ -48,7 +48,7 @@ Use `YYYY-MM-DD`, or `YYYY-MM` when only the month is known.
 
 ## Add a media item
 
-Open `data/talks.json` and add the item to the relevant section, with the date, title, and link. Optional fields are `speakers` and `detail`. A YouTube link is shown as a click-to-load video. Any other link stays a plain link. The Hayek Programme section is split into Public lectures, Webinars, and Conferences and workshops. The old `/talks/` address redirects to `/media/`.
+Open `data/talks.json` and add the item to the relevant section, with the date, title, and link. Optional fields are `speakers` and `detail`. A YouTube link is shown as a click-to-load video. Any other link stays a plain link. The Hayek Programme section is split into Public lectures, Webinars, and Conferences and workshops. The IEA section currently shows one video. Earlier IEA items are kept in `hidden_items` in the same file and are not published. Move an item back into `items` to restore it. The old `/talks/` address redirects to `/media/`.
 
 ## Contact details
 

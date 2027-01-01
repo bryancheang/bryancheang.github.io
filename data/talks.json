@@ -369,7 +369,6 @@
     {
       "id": "iea",
       "heading": "IEA events and media",
-      "preview": 6,
       "items": [
         {
           "date": "2026-12-10",
@@ -377,7 +376,9 @@
           "href": "https://www.youtube.com/watch?v=wIfxJ4Vxk_4",
           "speakers": "Bryan Cheang and Lawrence H. White",
           "detail": "IEA Podcast"
-        },
+        }
+      ],
+      "hidden_items": [
         {
           "date": "2024-04-17",
           "title": "Singapore's Political Ideology...",
