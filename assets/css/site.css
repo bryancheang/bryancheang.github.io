@@ -544,12 +544,30 @@ h1 {
 .year-label[hidden],
 .pubs[hidden] { display: none; }
 
+.media-section { margin-top: 42px; }
+.media-section h2 {
+  margin: 0 0 8px;
+  font-family: var(--serif);
+  font-weight: var(--weight-light);
+  font-size: 28px;
+  color: var(--accent);
+}
+.media-group { margin-top: 28px; }
+.media-group h3 {
+  margin: 0;
+  font-family: var(--sans);
+  font-size: 14px;
+  font-weight: var(--weight-label);
+  color: var(--muted);
+}
 .talk-grid {
   display: grid;
   grid-template-columns: 1fr 1fr;
   gap: 36px 32px;
-  margin-top: 28px;
+  margin-top: 22px;
 }
+.talk-more { margin: 22px 0 0; }
+[data-media-section].is-collapsed .talk-card.is-extra { display: none; }
 .talk-card h2 {
   margin: 6px 0 0;
   font-family: var(--serif);

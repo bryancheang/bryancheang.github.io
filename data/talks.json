@@ -1,37 +1,413 @@
-[
-  {
-    "date": "2025-06-04",
-    "title": "The Mission Economy Mirage: Why Governments Make Bad Entrepreneurs",
-    "kind": "Podcast interview",
-    "host": "Adam Smith’s Panmure House",
-    "href": "https://www.youtube.com/watch?v=-0O1jKDVDvY"
-  },
-  {
-    "date": "2025-04-29",
-    "title": "Stability is Overrated: Towards a Dynamic Liberalism",
-    "kind": "Public lecture",
-    "host": "LSE Hayek Programme",
-    "href": "https://www.youtube.com/watch?v=T3ZSQMWgmFI"
-  },
-  {
-    "date": "2025-04-29",
-    "title": "Neoliberalism and social justice? Reconciling Adam Smith and John Rawls",
-    "kind": "Public lecture",
-    "host": "LSE and King’s",
-    "href": "https://www.youtube.com/watch?v=0HJGsoocNPk"
-  },
-  {
-    "date": "2025-03-13",
-    "title": "Why mission-directed industrial policy risks authoritarianism?",
-    "kind": "Podcast interview",
-    "host": "Humanomics",
-    "href": "https://www.youtube.com/watch?v=aSoaj-s003c"
-  },
-  {
-    "date": "2024-11-21",
-    "title": "Bottom-up Development vs Neoliberalism",
-    "kind": "Presentation",
-    "host": "Northern Michigan University",
-    "href": "https://www.youtube.com/watch?v=RzNWUkMdjt0"
-  }
-]
+{
+  "sections": [
+    {
+      "id": "appearances",
+      "heading": "Lectures, media and public appearances",
+      "preview": 6,
+      "items": [
+        {
+          "date": "2026-12-24",
+          "title": "Should government promote certain sectors over others?",
+          "href": "https://www.youtube.com/watch?v=MgKuSXU4rME",
+          "speakers": "Bryan Cheang, with Charindra",
+          "detail": "Advocata Institute"
+        },
+        {
+          "date": "2026-02-13",
+          "title": "Bryan Cheang - Can industrial planning cope with uncertainty?",
+          "href": "https://www.youtube.com/watch?v=Q9oGWQBiGs4",
+          "detail": "Institute for Liberal Studies"
+        },
+        {
+          "date": "2025-06-04",
+          "title": "The Mission Economy Mirage: Why Governments Make Bad Entrepreneurs",
+          "href": "https://www.youtube.com/watch?v=-0O1jKDVDvY",
+          "detail": "Podcast interview · Adam Smith’s Panmure House"
+        },
+        {
+          "date": "2025-04-08",
+          "title": "62. Bryan Cheang - Economic Liberalism and the Developmental State",
+          "href": "https://www.youtube.com/watch?v=o6Ywhp8ieRs",
+          "detail": "Podcast interview · Ideas Having Sex"
+        },
+        {
+          "date": "2025-03-31",
+          "title": "DEBATE Speech at RSA: The Case for Liberal Capitalism",
+          "href": "https://www.youtube.com/watch?v=1oZrbxSvfrU",
+          "detail": "Debate speech · RSA"
+        },
+        {
+          "date": "2025-03-13",
+          "title": "Why mission-directed industrial policy risks authoritarianism?",
+          "href": "https://www.youtube.com/watch?v=aSoaj-s003c",
+          "detail": "Podcast interview · Humanomics"
+        },
+        {
+          "date": "2024-11-21",
+          "title": "Bottom-up Development vs Neoliberalism",
+          "href": "https://www.youtube.com/watch?v=RzNWUkMdjt0",
+          "detail": "Presentation · Northern Michigan University"
+        },
+        {
+          "date": "2024-04-17",
+          "title": "Peter Boettke & Bryan Cheang on Unveiling Liberalism in Southeast Asia",
+          "href": "https://www.youtube.com/watch?v=VQrwo-7lofQ",
+          "speakers": "Bryan Cheang, with Peter Boettke",
+          "detail": "Hayek Program Podcast · Mercatus Center"
+        },
+        {
+          "date": "2023-11-27",
+          "title": "Why can’t we get stuff done? with Munira Mirza, Joe Hill, Bryan Cheang, Sam Dumitriu",
+          "href": "https://www.youtube.com/watch?v=Ftx20JtdNQU",
+          "detail": "Panel · Civic Future"
+        },
+        {
+          "date": "2023-04-06",
+          "title": "Lecture: Liberalism in East Asia - Lessons on Development from Hong Kong and Singapore",
+          "href": "https://www.youtube.com/watch?v=eMJg8wI-D7E",
+          "detail": "Public lecture · Centre for the Study of Governance and Society, King’s College London"
+        },
+        {
+          "date": "2021-12-03",
+          "title": "UK should become more like Singapore, ASI report author Bryan Cheang says on Sky News",
+          "href": "https://www.youtube.com/watch?v=_owjtcKEPyU",
+          "detail": "Sky News interview"
+        },
+        {
+          "date": "2021-06-04",
+          "title": "Webinar: Liberalism Unveiled: Forging a New Third Way in Singapore",
+          "href": "https://www.youtube.com/watch?v=lAc9wz3fHrs",
+          "speakers": "Bryan Cheang and Razeen Sally",
+          "detail": "World Scientific"
+        },
+        {
+          "date": "2021-04-19",
+          "title": "A Classical Liberal Agenda for Singapore",
+          "href": "https://www.youtube.com/watch?v=LEfqQSA4zXE",
+          "speakers": "Bryan Cheang, with Razeen Sally",
+          "detail": "Cato Institute"
+        },
+        {
+          "date": "2020-12-13",
+          "title": "Liberalism Unveiled Episode 1: Asian Values - Governance and Policy Podcast Special",
+          "href": "https://www.youtube.com/watch?v=7j27t8fpHs8",
+          "speakers": "Bryan Cheang and Donovan Choy",
+          "detail": "Adam Smith Center"
+        },
+        {
+          "date": "2018-09-11",
+          "title": "Panel Discussion - Future of Healthcare at IMAGINE Conference 2018",
+          "href": "https://www.youtube.com/watch?v=T4kSCuGAwFk",
+          "detail": "Moderator · Adam Smith Center"
+        },
+        {
+          "date": "2018-02-05",
+          "title": "Early Catholic Social Teaching: The State as Robber",
+          "href": "https://www.youtube.com/watch?v=EztUXgZHuf4",
+          "detail": "Presentation · Liberty in Our Time"
+        }
+      ]
+    },
+    {
+      "id": "hayek",
+      "heading": "LSE Hayek Programme webinars and events",
+      "groups": [
+        {
+          "heading": "Public lectures",
+          "preview": 6,
+          "items": [
+            {
+              "date": "2026-12-02",
+              "title": "British progress and the centre-right",
+              "href": "https://www.youtube.com/watch?v=f1uy4tp8cTE",
+              "speakers": "Steve Baker, Luke Johnson, Julia Willemyns"
+            },
+            {
+              "date": "2026-04-01",
+              "title": "Recession: Why Economies Shrink and What to Do About It?",
+              "href": "https://www.youtube.com/watch?v=qT9h5NVjwsk",
+              "speakers": "Tyler Goodspeed"
+            },
+            {
+              "date": "2026-03-24",
+              "title": "The Great Realignment: Why the New Right is Here to Stay",
+              "href": "https://www.youtube.com/watch?v=XLLJOS14vQE",
+              "speakers": "Stephen Davies"
+            },
+            {
+              "date": "2025-12-10",
+              "title": "Common law: a better foundation for Liberalism",
+              "href": "https://www.youtube.com/watch?v=ffq5UI58-5w",
+              "speakers": "John Hasnas"
+            },
+            {
+              "date": "2025-11-26",
+              "title": "John Rawls and unequivocal justice",
+              "href": "https://www.youtube.com/watch?v=Tzf2Lare9l0",
+              "speakers": "Christopher Freiman"
+            },
+            {
+              "date": "2025-10-24",
+              "title": "Prosperity Through Growth",
+              "href": "https://www.youtube.com/watch?v=tyhqsc-OUp0",
+              "speakers": "Arthur Laffer"
+            },
+            {
+              "date": "2025-10-24",
+              "title": "Has the Free Market Failed?",
+              "href": "https://www.youtube.com/watch?v=qB7T6NO93ZI",
+              "speakers": "Deirdre McCloskey"
+            },
+            {
+              "date": "2025-05-29",
+              "title": "Stability is Overrated: Towards a Dynamic Liberalism",
+              "href": "https://www.youtube.com/watch?v=T3ZSQMWgmFI",
+              "speakers": "Alexander Schaefer"
+            },
+            {
+              "date": "2025-05-14",
+              "title": "Neoliberalism and social justice? Reconciling Adam Smith and John Rawls",
+              "href": "https://www.youtube.com/watch?v=0HJGsoocNPk",
+              "speakers": "Nick Cowen"
+            },
+            {
+              "date": "2025-03-11",
+              "title": "Epistemic pluralism and climate change",
+              "href": "https://www.youtube.com/watch?v=vqvhQ2kGiNI",
+              "speakers": "Mike Hulme and Elizabeth Robinson"
+            },
+            {
+              "date": "2025-02-13",
+              "title": "Power, freedom, and justice: rethinking Foucault",
+              "href": "https://www.youtube.com/watch?v=WbuQO7O7TRI",
+              "speakers": "Mark Pennington"
+            },
+            {
+              "date": "2025-01-30",
+              "title": "Has neoliberalism failed? Reflections on Western society",
+              "href": "https://www.youtube.com/watch?v=WlH4nOvd77Y",
+              "speakers": "Samuel Gregg"
+            },
+            {
+              "date": "2024-11-13",
+              "title": "F A Hayek's Nobel at 50: then and now",
+              "href": "https://www.youtube.com/watch?v=rOFyGMTaV88",
+              "speakers": "Bruce Caldwell"
+            },
+            {
+              "date": "2024-10-14",
+              "title": "The Case for Shareholder Capitalism",
+              "href": "https://www.youtube.com/watch?v=OVDMvhIyEhY",
+              "speakers": "David McLean"
+            },
+            {
+              "date": "2024-03-12",
+              "title": "Law and Finance at 25",
+              "href": "https://www.youtube.com/watch?v=Zz2HOGcVUUU",
+              "speakers": "Andrei Shleifer"
+            },
+            {
+              "date": "2023-06-06",
+              "title": "Economics, Hayek, and Large Language Models",
+              "href": "https://www.youtube.com/watch?v=QQryl2HH1fU",
+              "speakers": "Tyler Cowen"
+            },
+            {
+              "date": "2022-11-17",
+              "title": "Abolishing the Political Class, From Aristotle to Hayek (Programme Launch)",
+              "href": "https://www.youtube.com/watch?v=RAG4ggOvS04",
+              "speakers": "Jonathan Sumption, Martin Loughlin, Munira Mirza"
+            }
+          ]
+        },
+        {
+          "heading": "Webinars",
+          "preview": 6,
+          "items": [
+            {
+              "date": "2026-10-26",
+              "title": "The Hayekian case for wage flexibility in an AI economy",
+              "href": "https://www.youtube.com/watch?v=qmVbA-V-p8A",
+              "speakers": "Jason Potts"
+            },
+            {
+              "date": "2026-09-30",
+              "title": "Beyond rearmament: Europe's defence crisis as a knowledge problem",
+              "href": "https://www.youtube.com/watch?v=JH3X8hIh8HE",
+              "speakers": "Wolfgang Benedikt Schmal"
+            },
+            {
+              "date": "2026-09-30",
+              "title": "Just war theory and international law",
+              "href": "https://www.youtube.com/watch?v=aCs4EeiuUa4",
+              "speakers": "Fernando Tesón"
+            },
+            {
+              "date": "2026-09-30",
+              "title": "Austrian economics and the study of social coordination",
+              "href": "https://www.youtube.com/watch?v=V4hH_S6J2To",
+              "speakers": "Christopher Coyne and Abigail Hall"
+            },
+            {
+              "date": "2026-04-28",
+              "title": "Defending Technological Dynamism and the Freedom to Innovate in the Age of AI",
+              "href": "https://www.youtube.com/watch?v=_in-FcIrmoQ",
+              "speakers": "Adam Thierer"
+            },
+            {
+              "date": "2026-04-01",
+              "title": "Are Banking Systems Inherently Unstable?",
+              "href": "https://www.youtube.com/watch?v=C_yXtvdRDxU",
+              "speakers": "George Selgin"
+            },
+            {
+              "date": "2026-03-11",
+              "title": "Shrinking Capitalism: Economics, Ethics, and the Governance Triangle",
+              "href": "https://www.youtube.com/watch?v=nR6bnL7g8iQ",
+              "speakers": "Wendy Carlin"
+            },
+            {
+              "date": "2026-02-13",
+              "title": "Market Reforms, Democratisation and Economic Performance",
+              "href": "https://www.youtube.com/watch?v=UqFuGnEIe_8",
+              "speakers": "Robin Grier and Kevin Grier"
+            },
+            {
+              "date": "2025-04-30",
+              "title": "Is Socialism Feasible?",
+              "href": "https://www.youtube.com/watch?v=l6Jhqt73E9Y",
+              "speakers": "Geoffrey Hodgson"
+            },
+            {
+              "date": "2025-03-31",
+              "title": "Progressive Myths",
+              "href": "https://www.youtube.com/watch?v=07zoE-0SAa4",
+              "speakers": "Michael Huemer"
+            },
+            {
+              "date": "2025-02-06",
+              "title": "Evaluating Contemporary Inequality Statistics and Trends",
+              "href": "https://www.youtube.com/watch?v=-EPQ8tjQu9o",
+              "speakers": "Phil Magness"
+            },
+            {
+              "date": "2025-01-24",
+              "title": "Climate Change and Militarized Planning",
+              "href": "https://www.youtube.com/watch?v=3Rv-nadarrg",
+              "speakers": "Nathan Goodman"
+            },
+            {
+              "date": "2024-10-30",
+              "title": "Evaluating Rent Control and Housing Regulations",
+              "href": "https://www.youtube.com/watch?v=4wUuzit90Ts",
+              "speakers": "Konstantin A. Kholodilin"
+            },
+            {
+              "date": "2024-09-09",
+              "title": "Protecting Liberal Democracy from Populism",
+              "href": "https://www.youtube.com/watch?v=bzmEkiyUGPc",
+              "speakers": "Nils Karlson"
+            },
+            {
+              "date": "2024-08-02",
+              "title": "The Case Against Nationalism",
+              "href": "https://www.youtube.com/watch?v=pESgv9NOKyA",
+              "speakers": "Alex Nowrasteh"
+            },
+            {
+              "date": "2024-07-11",
+              "title": "Dealing with Complexity in Macroeconomics",
+              "href": "https://www.youtube.com/watch?v=_Xtg-8k4rgs",
+              "speakers": "Pablo Paniagua"
+            },
+            {
+              "date": "2024-05-22",
+              "title": "Gender as a Discovery Process",
+              "href": "https://www.youtube.com/watch?v=1ZnK2YjLjx8",
+              "speakers": "Mikayla Novak"
+            },
+            {
+              "date": "2024-04-08",
+              "title": "Black Entrepreneurship: Building the Foundation for Freedom",
+              "href": "https://www.youtube.com/watch?v=EQ_Z9dBCQK0",
+              "speakers": "Marcus Witcher and Rachel Ferguson"
+            },
+            {
+              "date": "2024-03-08",
+              "title": "Universal Basic Income as a Tool of Adaptation and Discovery",
+              "href": "https://www.youtube.com/watch?v=Dp0KfW3kSfg",
+              "speakers": "Otto Lehto"
+            }
+          ]
+        },
+        {
+          "heading": "Conferences and workshops",
+          "items": [
+            {
+              "date": "2025-03-19",
+              "title": "LSE Hayek Conference on Liberalism & Progress — Panel 1",
+              "href": "https://www.youtube.com/watch?v=OD0Agn429gk",
+              "speakers": "Hayek Programme and LSE Hayek Society"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "iea",
+      "heading": "IEA events and media",
+      "preview": 6,
+      "items": [
+        {
+          "date": "2026-12-10",
+          "title": "Professor Lawrence H. White on How to Break the Money Monopoly | IEA Podcast",
+          "href": "https://www.youtube.com/watch?v=wIfxJ4Vxk_4",
+          "speakers": "Bryan Cheang and Lawrence H. White",
+          "detail": "IEA Podcast"
+        },
+        {
+          "date": "2024-04-17",
+          "title": "Singapore's Political Ideology...",
+          "href": "https://www.youtube.com/watch?v=FSjAIxDQjT0",
+          "speakers": "Bryan Cheang, with Harrison Griffiths",
+          "detail": "IEA clip"
+        },
+        {
+          "date": "2024-04-16",
+          "title": "Unlocking Singapore's Healthcare Model",
+          "href": "https://www.youtube.com/watch?v=bwb7KnlyFv4",
+          "speakers": "Bryan Cheang, with Harrison Griffiths",
+          "detail": "IEA clip"
+        },
+        {
+          "date": "2024-04-15",
+          "title": "Unlocking Singapore's Economic Miracle: Insights from Bryan Cheang",
+          "href": "https://www.youtube.com/watch?v=5lEODccFJwo",
+          "speakers": "Bryan Cheang, with Harrison Griffiths",
+          "detail": "IEA Podcast"
+        },
+        {
+          "date": "2024-04-15",
+          "title": "Unlocking Singapore's Economic Miracle with Pro-Market Policies",
+          "href": "https://www.youtube.com/watch?v=OnMGCJ3zX8g",
+          "speakers": "Bryan Cheang, with Harrison Griffiths",
+          "detail": "IEA clip"
+        },
+        {
+          "date": "2023-06-16",
+          "title": "Why Do Nations Succeed? | IEA Podcast",
+          "href": "https://www.youtube.com/watch?v=67joVscBr3k",
+          "speakers": "Bryan Cheang, with Matthew Lesh",
+          "detail": "IEA Podcast"
+        },
+        {
+          "date": "2022-12-10",
+          "title": "Are Singapore and Hong Kong free market utopias? | IEA Podcast",
+          "href": "https://www.youtube.com/watch?v=opXFswq7CiA",
+          "speakers": "Bryan Cheang, with Matthew Lesh",
+          "detail": "IEA Podcast"
+        }
+      ]
+    }
+  ]
+}

@@ -46,9 +46,9 @@ Open `data/news.json` and add an object at the top of the list:
 
 Use `YYYY-MM-DD`, or `YYYY-MM` when only the month is known.
 
-## Add a talk
+## Add a media item
 
-Open `data/talks.json` and add the date, title, kind, host, and link. A YouTube link is shown as a click-to-load video. Any other link stays a plain link.
+Open `data/talks.json` and add the item to the relevant section, with the date, title, and link. Optional fields are `speakers` and `detail`. A YouTube link is shown as a click-to-load video. Any other link stays a plain link. The Hayek Programme section is split into Public lectures, Webinars, and Conferences and workshops. The old `/talks/` address redirects to `/media/`.
 
 ## Contact details
 
@@ -63,6 +63,14 @@ The CV page is kept in `build.py` but is not published. To restore it:
 3. Run `python3 build.py`.
 
 The page is then written to `_site/cv/` and included in the sitemap.
+
+## Writing
+
+The Writing page is kept in `build.py` but is not published. Policy papers remain on the Research page. To restore Writing:
+
+1. Set `"writing_published": true` in `data/site.json`.
+2. Add `{"href": "/writing/", "label": "Writing"}` to the `nav` list in the same file.
+3. Run `python3 build.py`.
 
 ## Deployment
 

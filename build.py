@@ -491,10 +491,10 @@ def build() -> None:
       <section class="hero">
         <div>
           <h1>Bryan Cheang</h1>
-          <p class="pos">Political economist, <br class="mobile-break">London School of Economics <br class="mobile-break">and King’s College London</p>
+          <p class="pos">Political economist, London School of Economics</p>
           <div class="bio">
             <p>Bryan is the Director and Fellow of the LSE Hayek Programme at STICERD. He is also a Teaching Fellow at the School of Public Policy and the Department of Philosophy, Logic and Scientific Method. He received his PhD in Political Economy from King’s College London, where he is also Senior Fellow at the Centre for the Study of Governance and Society.</p>
-            <p>He is the editor of <em>Southeast Asia’s Development</em> (Oxford University Press, 2025).</p>
+            <p>He is the editor of <em>Southeast Asia’s Development</em>.</p>
           </div>
         </div>
         <aside class="interests">
@@ -677,42 +677,92 @@ def build() -> None:
     """
     write(OUT / "books" / "index.html", layout(site, "Books", books_page, "/books/"))
 
-    talk_items = []
-    for talk in talks:
-        video = youtube_id(talk.get("href", ""))
-        meta = f'<p>{esc(talk["kind"])} · {esc(talk["host"])}</p>'
-        when = f'<time datetime="{esc(talk["date"])}">{esc(format_news_date(talk["date"]))}</time>'
+    def media_card(item: dict, extra: bool = False) -> str:
+        video = youtube_id(item.get("href", ""))
+        when = f'<time datetime="{esc(item["date"])}">{esc(format_news_date(item["date"]))}</time>'
+        speakers = f'<p class="talk-speakers">{esc(item["speakers"])}</p>' if item.get("speakers") else ""
+        detail = f'<p>{esc(item["detail"])}</p>' if item.get("detail") else ""
+        extra_class = " is-extra" if extra else ""
         if video:
-            talk_items.append(f"""
-            <article class="talk-card">
-              <button class="talk-media" type="button" data-embed="{esc(video)}" aria-label="Play {esc(talk['title'])}">
+            media = f"""
+              <button class="talk-media" type="button" data-embed="{esc(video)}" aria-label="Play {esc(item['title'])}">
                 <img src="https://i.ytimg.com/vi/{esc(video)}/hqdefault.jpg" alt="" width="480" height="360">
                 <span class="talk-play" aria-hidden="true"></span>
               </button>
-              {when}
-              <h2>{esc(talk['title'])}</h2>
-              {meta}
-            </article>
-            """)
+            """
+            heading = f"<h2>{esc(item['title'])}</h2>"
         else:
-            talk_items.append(f"""
-            <article class="talk-card talk-plain">
+            media = ""
+            heading = f'<h2><a href="{esc(item["href"])}">{esc(item["title"])}</a></h2>'
+        return f"""
+            <article class="talk-card{extra_class}">
+              {media}
               {when}
-              <h2><a href="{esc(talk['href'])}">{esc(talk['title'])}</a></h2>
-              {meta}
+              {heading}
+              {speakers}
+              {detail}
             </article>
-            """)
-    talks_page = f"""
+        """
+
+    def media_grid(items: list, preview: int | None) -> str:
+        ordered = sorted(items, key=lambda item: (item["date"], item["title"]), reverse=True)
+        cards = [
+            media_card(item, extra=bool(preview and index >= preview))
+            for index, item in enumerate(ordered)
+        ]
+        toggle = ""
+        if preview and len(ordered) > preview:
+            toggle = (
+                '<p class="talk-more"><button class="text-button" type="button" data-show-all '
+                'aria-expanded="false">Show all</button></p>'
+            )
+        return f'<div class="talk-grid">{"".join(cards)}</div>{toggle}'
+
+    media_sections = []
+    for section in talks["sections"]:
+        if section.get("groups"):
+            groups = []
+            for group in section["groups"]:
+                groups.append(
+                    f'<div class="media-group" data-media-section>'
+                    f'<h3>{esc(group["heading"])}</h3>'
+                    f'{media_grid(group["items"], group.get("preview"))}'
+                    f"</div>"
+                )
+            body = "".join(groups)
+        else:
+            body = f'<div data-media-section>{media_grid(section["items"], section.get("preview"))}</div>'
+        media_sections.append(
+            f'<section class="media-section">'
+            f'<h2>{esc(section["heading"])}</h2>'
+            f"{body}</section>"
+        )
+    media_page = f"""
     <div class="wrap page">
     <header>
       <p class="eyebrow">Public work</p>
-      <h1>Talks &amp; media</h1>
-      <p class="lede">Lectures, interviews and presentations.</p>
+      <h1>Media</h1>
     </header>
-    <div class="talk-grid">{''.join(talk_items)}</div>
+    {''.join(media_sections)}
     </div>
     """
-    write(OUT / "talks" / "index.html", layout(site, "Talks & media", talks_page, "/talks/"))
+    write(OUT / "media" / "index.html", layout(site, "Media", media_page, "/media/"))
+    write(
+        OUT / "talks" / "index.html",
+        """<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+  <meta charset="utf-8">
+  <meta http-equiv="refresh" content="0; url=/media/">
+  <link rel="canonical" href="https://bryancheang.github.io/media/">
+  <title>Media · Bryan Cheang</title>
+</head>
+<body>
+  <p><a href="/media/">Media</a></p>
+</body>
+</html>
+""",
+    )
 
     def cv_list(kind: str) -> str:
         items = []
@@ -754,9 +804,9 @@ def build() -> None:
     <section class="group">
       <h2>Talks and media</h2>
       <ol class="cv-pubs">
-        {''.join(f'<li><span class="cv-year">{esc(t["date"][:4])}</span><span>{esc(t["title"])}. {esc(t["kind"])}, {esc(t["host"])}.</span></li>' for t in talks)}
+        {''.join(f'<li><span class="cv-year">{esc(item["date"][:4])}</span><span>{esc(item["title"])}.</span></li>' for section in talks["sections"] for item in (section.get("items") or [entry for group in section.get("groups", []) for entry in group["items"]]))}
       </ol>
-      <p class="links"><a href="/talks/">Talks and media</a></p>
+      <p class="links"><a href="/media/">Media</a></p>
     </section>
     </div>
     """
@@ -774,10 +824,11 @@ def build() -> None:
         <p class="lede">Policy papers and public reports. Academic articles are listed under Research.</p>
       </header>
       <ol class="pubs">{writing_items}</ol>
-      <p class="links"><a href="/talks/">Talks &amp; media</a></p>
+      <p class="links"><a href="/media/">Media</a></p>
     </div>
     """
-    write(OUT / "writing" / "index.html", layout(site, "Writing", writing, "/writing/"))
+    if site.get("writing_published"):
+        write(OUT / "writing" / "index.html", layout(site, "Writing", writing, "/writing/"))
 
     contact_cards = "".join(
         f'<a class="contact-card" href="{esc(item["href"])}"><span class="contact-label">{esc(item["label"])}</span>'
@@ -807,7 +858,9 @@ def build() -> None:
     """
     write(OUT / "404.html", layout(site, "Page not found", missing, "/404.html"))
 
-    urls = ["/", "/publications/", "/books/", "/writing/", "/talks/", "/contact/"]
+    urls = ["/", "/publications/", "/books/", "/media/", "/contact/"]
+    if site.get("writing_published"):
+        urls.append("/writing/")
     if site.get("cv_published"):
         urls.append("/cv/")
     urls += [f"/publications/{e['ID']}/" for e in entries]

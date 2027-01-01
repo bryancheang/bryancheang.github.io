@@ -151,6 +151,17 @@
     if (search) search.addEventListener("input", apply);
   }
 
+  document.querySelectorAll("[data-show-all]").forEach(function (button) {
+    var section = button.closest("[data-media-section]");
+    if (!section) return;
+    section.classList.add("is-collapsed");
+    button.addEventListener("click", function () {
+      var open = section.classList.toggle("is-collapsed") === false;
+      button.setAttribute("aria-expanded", open ? "true" : "false");
+      button.textContent = open ? "Show fewer" : "Show all";
+    });
+  });
+
   document.querySelectorAll("[data-embed]").forEach(function (button) {
     button.addEventListener("click", function () {
       var id = button.getAttribute("data-embed");

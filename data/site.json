@@ -1,19 +1,19 @@
 {
   "name": "Bryan Cheang",
   "title": "Bryan Cheang",
-  "positioning": "Political economist, London School of Economics and King’s College London",
+  "positioning": "Political economist, London School of Economics",
   "description": "Bryan Cheang is a political economist working on liberal political economy, industrial policy, and development in East and Southeast Asia.",
   "url": "https://bryancheang.github.io",
   "email": "b.cheang@lse.ac.uk",
   "email_note": "London School of Economics",
   "locale": "en_GB",
   "cv_published": false,
+  "writing_published": false,
   "nav": [
     {"href": "/", "label": "About"},
     {"href": "/publications/", "label": "Research"},
     {"href": "/books/", "label": "Books"},
-    {"href": "/writing/", "label": "Writing"},
-    {"href": "/talks/", "label": "Talks & media"},
+    {"href": "/media/", "label": "Media"},
     {"href": "/contact/", "label": "Contact"}
   ],
   "research_interests": [
@@ -56,7 +56,7 @@
   ],
   "selected": [
     "cheang2026hayek",
-    "cheang2026incoherence",
+    "cheang2026markets",
     "cheang2025southeast"
   ],
   "featured_book": "cheang2027debating"
