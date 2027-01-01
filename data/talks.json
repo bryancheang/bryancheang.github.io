@@ -123,6 +123,13 @@
               "speakers": "Steve Baker, Luke Johnson, Julia Willemyns"
             },
             {
+              "date": "2026-05-12",
+              "title": "If you can just print money, why pay taxes?",
+              "href": "https://www.youtube.com/watch?v=CqSECCi-WcM",
+              "speakers": "Emmanuel Maggiori",
+              "detail": "In person at LSE"
+            },
+            {
               "date": "2026-04-01",
               "title": "Recession: Why Economies Shrink and What to Do About It?",
               "href": "https://www.youtube.com/watch?v=qT9h5NVjwsk",
@@ -348,6 +355,12 @@
               "title": "LSE Hayek Conference on Liberalism & Progress — Panel 1",
               "href": "https://www.youtube.com/watch?v=OD0Agn429gk",
               "speakers": "Hayek Programme and LSE Hayek Society"
+            },
+            {
+              "date": "2025-03-19",
+              "title": "LSE Hayek Conference on Liberalism and Progress - Panel 2: Capitalism and Minority Rights (2/2)",
+              "href": "https://www.youtube.com/watch?v=zwbp8x71yPo",
+              "speakers": "Mikayla Novak and Victoria Bateman"
             }
           ]
         }

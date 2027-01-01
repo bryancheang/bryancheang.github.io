@@ -491,7 +491,7 @@ def build() -> None:
       <section class="hero">
         <div>
           <h1>Bryan Cheang</h1>
-          <p class="pos">Political economist, London School of Economics</p>
+          <p class="pos">Academic political economist, London School of Economics</p>
           <div class="bio">
             <p>Bryan is the Director and Fellow of the LSE Hayek Programme at STICERD. He is also a Teaching Fellow at the School of Public Policy and the Department of Philosophy, Logic and Scientific Method. He received his PhD in Political Economy from King’s College London, where he is also Senior Fellow at the Centre for the Study of Governance and Society.</p>
             <p>He is the editor of <em>Southeast Asia’s Development</em>.</p>
