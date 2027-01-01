@@ -124,8 +124,8 @@ a:hover { text-decoration: underline; text-underline-offset: 3px; text-decoratio
 
 .hero {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) 310px;
-  gap: 80px;
+  grid-template-columns: minmax(0, 1fr) 334px;
+  gap: 64px;
   padding: 48px 0 44px;
   align-items: start;
 }
@@ -161,13 +161,12 @@ h1 {
   text-underline-offset: 4px;
 }
 .hero-side {
-  border-left: 1px solid var(--rule);
-  padding: 0 0 0 32px;
+  padding: 0;
 }
 .portrait {
   display: block;
-  width: 220px;
-  margin: 0 0 28px;
+  width: 334px;
+  margin: 0;
 }
 .portrait img {
   width: 100%;
@@ -177,19 +176,30 @@ h1 {
   border: 1px solid var(--rule);
 }
 .interests {
-  padding: 0;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 8px 18px;
+  margin: 0;
+  padding: 0 0 28px;
 }
 .ilabel {
   color: var(--accent);
+  font-family: var(--sans);
+  font-size: 14px;
   font-weight: var(--weight-medium);
-  padding-bottom: 12px;
+  line-height: 1.4;
 }
-.interests ul { list-style: none; margin: 0; padding: 0; }
-.interests li {
+.interest-list {
+  font-family: var(--serif);
   font-size: 18px;
-  line-height: 1.35;
-  padding: 10px 0;
-  border-top: 1px solid var(--rule);
+  line-height: 1.45;
+  color: var(--ink);
+}
+.interest { white-space: nowrap; }
+.interest-sep {
+  color: #8E959C;
+  padding-left: 0.35em;
 }
 .mobile-break { display: none; }
 
@@ -721,7 +731,7 @@ h1 {
     margin: 0 0 22px;
   }
   .portrait { width: 140px; margin: 0; }
-  .interests { display: none; }
+  .interests { padding-bottom: 24px; }
   h1 { font-size: clamp(3rem, 12vw, 72px); }
   .endorse-stage { min-height: 0; }
   .pos { white-space: normal; }
@@ -751,7 +761,9 @@ h1 {
     z-index: 2;
   }
   .mast { position: relative; }
-  .hero { padding: 48px 0 40px; }
+  .hero { padding: 48px 0 28px; }
+  .interests { padding-bottom: 22px; gap: 6px 12px; }
+  .interest-list { font-size: 16px; }
   .eyebrow { margin-bottom: 14px; }
   h1 { font-size: 56px; letter-spacing: -0.012em; }
   .pos { font-size: 20px; margin-top: 16px; line-height: 1.4; }
